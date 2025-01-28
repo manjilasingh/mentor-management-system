@@ -3,10 +3,13 @@
 ## Project Overview
 
 This project includes:
+- **Frontend**
+  - Built with **Express.js** for the server-side rendering and Bootstrap for styling.
+    
 - **Backend**
-- - **Student** and **Mentor** models, each associated with a Django `User`.
-- - **Mentorship** model linking Students to Mentors.
-- - **Meeting** model to log meeting instances between a Student and their Mentor.
+   - **Student** and **Mentor** models, each associated with a Django `User`.
+   - **Mentorship** model linking Students to Mentors.
+   - **Meeting** model to log meeting instances between a Student and their Mentor.
 
 We are using **Django REST Framework** for the API.
 
@@ -17,15 +20,45 @@ We are using **Django REST Framework** for the API.
 - **Python 3.8+** (recommended)
 - **pip** (Python package installer)
 - **virtualenv** (optional, but recommended for project isolation)
+- **Node.js** (v16+ recommended for frontend)
+- **npm** (Node package manager, comes with Node.js)
 
 ---
 
-## Setup & Installation
+## Frontend Setup
+1. **Fork the Repository**
+   
+   Go to the [repository on GitHub](https://github.com/manjilasingh/mentor-management-system) and click on the **Fork** button in the top-right corner. This will create a copy of the repository under your GitHub account.
 
+3. **Clone the Forked Repository**
+   
+   After forking, clone the repository to your local machine:
+   ```bash
+   git clone https://github.com/<GitHubUsername>/mentor-management-system.git
+   cd mentor-management-system
+   
+2. **Install dependencies**
+   
+   Install all required Node.js packages:
+   ```bash
+   npm install
+   
+4. **Run the development server**
+   
+   Start the frontend application:
+   ```bash
+   npm start
+   
+6. **Access the Website**
+   Open the browser and go to:
+   ```bash
+   http://localhost:3000
+   
+## Backend Setup
 1. **Clone the Repository**  
    ```bash
-   git clone https://github.com/YourUsername/mentor-matching.git
-   cd mentor-matching
+   git clone https://github.com/YourUsername/mentor-management-system.git
+   cd mentor-management-system
 
 2. **Create and Activate a Virtual Environment (recommended)**
     ```bash
