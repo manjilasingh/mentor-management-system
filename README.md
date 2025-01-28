@@ -36,6 +36,7 @@ We are using **Django REST Framework** for the API.
    ```bash
    git clone https://github.com/<GitHubUsername>/mentor-management-system.git
    cd mentor-management-system
+   cd mentor
    
 2. **Install dependencies**
    
