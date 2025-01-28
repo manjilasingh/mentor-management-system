@@ -1,0 +1,61 @@
+# Node.js
+node_modules/
+npm-debug.log
+yarn-debug.log*
+yarn-error.log*
+.env
+.env.*.local
+
+# Logs
+logs/
+*.log
+
+# Django
+*.pyc
+__pycache__/
+*.sqlite3
+db.sqlite3
+
+# Environment Variables
+.env
+*.env
+
+# Static and Media Files (Django)
+staticfiles/
+media/
+*.bak
+
+# Migrations
+migrations/
+*/migrations/*
+
+# Coverage Reports
+htmlcov/
+.tox/
+.coverage
+*.cover
+*.py,cover
+.hypothesis/
+.pytest_cache/
+
+# OS-specific Files
+.DS_Store
+Thumbs.db
+
+# IDE-specific Files
+.idea/
+.vscode/
+*.swp
+
+# Build and Dependencies
+dist/
+build/
+*.egg-info/
+*.eggs/
+lib/
+lib64/
+parts/
+sdist/
+wheels/
+pip-wheel-metadata/
+__pypackages__/
