@@ -38,7 +38,7 @@ services:
       - app-network
 
   frontend:
-    build: ./mentor
+    build: ./frontend
     container_name: my_frontend
     ports:
       - "3000:3000"
