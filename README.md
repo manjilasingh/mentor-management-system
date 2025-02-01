@@ -27,3 +27,21 @@ We are using **Django REST Framework** for the API.
  - Run 'docker-compose up --build'
  - Access the backend on your browser with 'localhost:8000/admin'
  - Access the frontend on your browser with 'localhost:3000'
+
+## Creating a backend superuser
+  - This only needs to be done once
+  - After running the project open another terminal
+  - Run the following
+      ```bash
+      docker ps
+  - This command shows all three running containers. Copy the CONTAINER ID for the backend container
+  - Run the following pasting the CONTAINER ID
+      ```bash
+      docker exec -it <CONTAINER ID> bash
+  - This opens a command line inside the running backend
+  - Run the following
+      ```bash
+      python manage.py migrate
+      python manage.py createsuperuser
+  - Follow the instructions to create a superuser
+  - Once the superuser is created, it will stay there even when restarting the docker 
