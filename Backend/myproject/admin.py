@@ -1,0 +1,22 @@
+from django.contrib import admin
+from .models import Student, Mentor, Mentorship, Meeting
+
+@admin.register(Student)
+class StudentAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name')
+    search_fields = ('name',)
+
+@admin.register(Mentor)
+class MentorAdmin(admin.ModelAdmin):
+    list_display = ('id', 'name')
+    search_fields = ('name',)
+
+@admin.register(Mentorship)
+class MentorshipAdmin(admin.ModelAdmin):
+    list_display = ('id', 'student', 'faculty')
+
+@admin.register(Meeting)
+class MeetingAdmin(admin.ModelAdmin):
+    list_display = ('id', 'mentorship', 'meeting_date')
+    list_filter = ('meeting_date',)
+    search_fields = ('notes',)
