@@ -1,21 +1,98 @@
 <body class="page-section" id="meet-my-mentor">
     <div class="container px-4 px-lg-5">
-        <h2 class="text-center mt-0">Meet My Mentor</h2>
-        <hr class="divider" />
-        <p class="text-center text-muted">
-            Schedule a meeting with your mentor to discuss your academic and career goals.
-        </p>
-        
-        <div class="mentor-info text-center">
-            <img src="https://eng.ua.edu/wp-content/uploads/2020/01/Anderson_Monica-800x1000-1-e1710267076983.jpg" width="250px" alt="Picture of Dr. Anderson" />
-            <h3 id="mentor-name">Dr. Monica Anderson</h3>
-            <p id="mentor-title">Associate Professor</p>
-            <p id="mentor-office">Office: 3059 Cyber Hall </p>
-            <p id="mentor-email">Email: <a href="anderson@cs.ua.edu">anderson@cs.ua.edu</a></p>
-        </div>
-        
-        <div class="text-center mt-4">
-            <a class="btn btn-primary btn-xl" href="/schedule-meeting">Schedule a Meeting</a>
-        </div>
+      <h2 class="text-center mt-0">Meet My Mentor</h2>
+      <hr class="divider" />
+      <p class="text-center text-muted">
+        Schedule a meeting with your mentor to discuss your academic and career goals.
+      </p>
+  
+      <!-- Student selection drop-down -->
+      <div class="student-selection text-center mb-4">
+        <label for="student-select">Select your name:</label>
+        <select id="student-select">
+          <option value="">-- Select a student --</option>
+        </select>
+      </div>
+  
+      <!-- Mentor information container (initially hidden) -->
+      <div class="mentor-info text-center" id="mentor-info" style="display:none;">
+        <img id="mentor-photo" src="" width="250px" alt="Mentor Picture" />
+        <h3 id="mentor-name"></h3>
+        <p id="mentor-title"></p>
+        <p id="mentor-office"></p>
+        <p id="mentor-email"></p>
+      </div>
+  
+      <div class="text-center mt-4">
+        <a class="btn btn-primary btn-xl" href="/schedule-meeting">Schedule a Meeting</a>
+      </div>
     </div>
-</body>
+  
+    <script>
+      // Fetch the list of students from the backend
+      async function fetchStudents() {
+        try {
+          const response = await fetch('http://localhost:8000/api/students/');
+          if (!response.ok) {
+            throw new Error('Failed to fetch students: ' + response.statusText);
+          }
+          return await response.json();
+        } catch (error) {
+          console.error('Error fetching students:', error);
+        }
+      }
+  
+      // Fetch the mentor for a given student ID
+      async function fetchStudentMentor(studentId) {
+        try {
+          const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
+          if (!response.ok) {
+            throw new Error('Failed to fetch mentor: ' + response.statusText);
+          }
+          return await response.json();
+        } catch (error) {
+          console.error('Error fetching mentor:', error);
+        }
+      }
+  
+      // Populate the drop-down with student options
+      async function populateStudents() {
+        const students = await fetchStudents();
+        const select = document.getElementById('student-select');
+        if (students && Array.isArray(students)) {
+          students.forEach(student => {
+            const option = document.createElement('option');
+            option.value = student.id;
+            option.textContent = student.Name;
+            select.appendChild(option);
+          });
+        }
+      }
+  
+      // Listen for changes to the student selection drop-down
+      document.getElementById('student-select').addEventListener('change', async function() {
+        const studentId = this.value;
+        const mentorInfoDiv = document.getElementById('mentor-info');
+  
+        if (!studentId) {
+          mentorInfoDiv.style.display = 'none';
+          return;
+        }
+  
+        // Fetch and display the mentor information for the selected student
+        const mentor = await fetchStudentMentor(studentId);
+        if (mentor) {
+          document.getElementById('mentor-photo').src = mentor.photo;
+          document.getElementById('mentor-name').textContent = mentor.name;
+          document.getElementById('mentor-title').textContent = mentor.title;
+          document.getElementById('mentor-office').textContent = "Office: " + mentor.office;
+          document.getElementById('mentor-email').innerHTML = `Email: <a href="mailto:${mentor.email}">${mentor.email}</a>`;
+          mentorInfoDiv.style.display = 'block';
+        }
+      });
+  
+      // Initialize the page by loading the students
+      populateStudents();
+    </script>
+  </body>
+  
