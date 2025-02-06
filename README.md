@@ -31,3 +31,7 @@ We are using **Django REST Framework** for the API.
 ## Creating a backend superuser
  - this is done automatically when you first run docker-compose up --build
  - see /backend/entrypoint.sh for django admin superuser login credentials
+
+ ## Database Troubleshooting
+ - If any changes are made to the init.sql file, you will need to remove the volumes to reload this file when building the container
+ - With the container running, run docker-compose down -v

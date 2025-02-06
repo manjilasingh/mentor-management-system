@@ -8,8 +8,8 @@ class StudentAdmin(admin.ModelAdmin):
 
 @admin.register(Mentor)
 class MentorAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name')
-    search_fields = ('name',)
+    list_display = ('id', 'name', 'photo', 'title', 'research_areas', 'office', 'office_hours', 'phone', 'email')
+    search_fields = ('name', 'photo', 'title', 'research_areas', 'office', 'office_hours', 'phone', 'email',)
 
 @admin.register(Mentorship)
 class MentorshipAdmin(admin.ModelAdmin):
