@@ -1,4 +1,5 @@
 from django.db import models
+from django.contrib.postgres.fields import ArrayField
 
 class Student(models.Model):
     name = models.CharField(max_length=1000)
@@ -12,6 +13,14 @@ class Student(models.Model):
 
 class Mentor(models.Model):
     name = models.CharField(max_length=1000)
+    photo = models.CharField(max_length=1000)
+    title = models.CharField(max_length=1000)
+    research_areas = ArrayField(models.CharField(max_length=1000))
+    office = models.CharField(max_length=1000)
+    office_hours = models.TextField(max_length=1000)
+    title = models.CharField(max_length=1000)
+    phone = models.CharField(max_length=15)
+    email = models.CharField(max_length=255)
 
     class Meta:
         db_table = 'mentors'
