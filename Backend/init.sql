@@ -82,3 +82,9 @@ INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, e
 (3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}'),
 (4, 4, '2025-01-03', '12332211', 'Diana', 'dprince@crimson.ua.edu', 'Computer Science', 'Mathematics','I want to find extracurricular activities.', '{"Computer Security", "Computer Theory", "Software Engineering"}'),
 (5, 5, '2025-01-04', '1224376', 'Edward', 'eelricn@crimson.ua.edu', 'Computer Science', 'Spanish','I am struggling to get my assignments done on time.', '{"Human-Centered Computing"}');
+
+--manual insertion in a sql init file like this one DOES NOT UPDATE TABLE COUNTERS!!! This must be done MANUALLY, like in this next line
+SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));
+SELECT setval('mentors_id_seq', (SELECT MAX(id) FROM mentors));
+SELECT setval('mentorships_id_seq', (SELECT MAX(id) FROM mentorships));
+SELECT setval('meeting_id_seq', (SELECT MAX(id) FROM meeting));
