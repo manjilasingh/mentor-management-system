@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import StudentListView, MentorListView, MentorByStudentView  
+from .views import StudentListView, MentorListView, MentorByStudentView, MentorListView  
     
 
 urlpatterns = [
@@ -24,4 +24,5 @@ urlpatterns = [
     path('api/students/', StudentListView.as_view(), name='student-list'),
     path('api/mentors/', MentorListView.as_view(), name='mentor-list'),  # Add this line
     path('api/student/<int:student_id>/mentor/', MentorByStudentView.as_view(), name='student-mentor'),  # Add this line
+    path('api/mentors/', MentorListView.as_view(), name='mentor-list'),
 ]

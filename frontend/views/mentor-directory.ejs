@@ -2,39 +2,61 @@
     <div class="container px-4 px-lg-5">
         <h2 class="text-center mt-0">Mentor Directory</h2>
         <hr class="divider" />
-        <p class="text-center text-muted">
-            Meet our mentors and explore their research areas.
-        </p>
-        
-        <div class="row g-4">
-            <% mentors.forEach(function(mentor) { %>
-                <div class="col-md-6 col-lg-4">
-                    <div class="card h-100 shadow-sm hover-shadow-lg transition-all">
-                        <img src="<%= mentor.photo %>" alt="Picture of <%= mentor.name %>" class="card-img-top" />
-                        <div class="card-body">
-                            <h3 class="card-title h4 mb-2"><%= mentor.name %></h3>
-                            <p class="text-primary fw-bold mb-3"><%= mentor.title %></p>
-                            <div class="mb-3">
-                                <h4 class="h6 fw-bold mb-2">Research Areas</h4>
-                                <div class="d-flex flex-wrap gap-2">
-                                    <% mentor.researchAreas.forEach(function(area) { %>
-                                        <span class="badge bg-primary-subtle text-primary rounded-pill px-0 py-2"><%= area %></span>
-                                    <% }); %>
-                                </div>
-                            </div>
-                            <div class="d-flex flex-column gap-2 text-muted small">
-                                <div><i class="bi bi-geo-alt me-2"></i><%= mentor.office %></div>
-                                <div><i class="bi bi-telephone me-2"></i><%= mentor.phone %></div>
-                                <div><i class="bi bi-envelope me-2"></i><a href="mailto:<%= mentor.email %>" class="text-primary text-decoration-none">Send email</a></div>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            <% }); %>
-        </div>
-        
+        <p class="text-center text-muted">Meet our mentors and explore their research areas.</p>
+
+        <div id="mentor-list" class="row g-4"></div>
+
         <div class="text-center mt-5">
             <a class="btn btn-primary btn-lg px-4" href="/register">Request Change</a>
         </div>
     </div>
+
+    <script>
+        async function fetchMentors() {
+            try {
+                const response = await fetch('http://localhost:8000/api/mentors/');
+                if (!response.ok) throw new Error('Failed to fetch mentors');
+
+                const mentors = await response.json();
+                displayMentors(mentors);
+            } catch (error) {
+                console.error('Error fetching mentors:', error);
+                document.getElementById('mentor-list').innerHTML = '<p class="text-center text-danger">Failed to load mentors. Please try again later.</p>';
+            }
+        }
+
+        function displayMentors(mentors) {
+            const mentorList = document.getElementById('mentor-list');
+            mentorList.innerHTML = '';
+
+            mentors.forEach(mentor => {
+                const mentorCard = `
+                    <div class="col-md-6 col-lg-4">
+                        <div class="card h-100 shadow-sm hover-shadow-lg transition-all">
+                            <img src="${mentor.photo}" alt="Picture of ${mentor.name}" class="card-img-top" />
+                            <div class="card-body">
+                                <h3 class="card-title h4 mb-2">${mentor.name}</h3>
+                                <p class="text-primary fw-bold mb-3">${mentor.title}</p>
+                                <div class="mb-3">
+                                    <h4 class="h6 fw-bold mb-2">Research Areas</h4>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        ${mentor.research_areas.map(area => `<span class="badge bg-primary-subtle text-primary rounded-pill px-0 py-2">${area}</span>`).join('')}
+                                    </div>
+                                </div>
+                                <div class="d-flex flex-column gap-2 text-muted small">
+                                    <div><i class="bi bi-geo-alt me-2"></i>${mentor.office}</div>
+                                    <div><i class="bi bi-telephone me-2"></i>${mentor.phone}</div>
+                                    <div><i class="bi bi-envelope me-2"></i><a href="mailto:${mentor.email}" class="text-primary text-decoration-none">Send email</a></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+                mentorList.insertAdjacentHTML('beforeend', mentorCard);
+            });
+        }
+
+        // Fetch and display mentors on page load
+        fetchMentors();
+    </script>
 </body>

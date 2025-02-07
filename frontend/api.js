@@ -40,3 +40,23 @@ export async function fetchStudentMentor(studentId) {
         console.error('Error fetching student mentor:', error);
     }
 }
+
+export async function fetchMentors() {
+    try {
+        const response = await fetch('http://localhost:8000/api/mentors/', {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Network response was not ok ' + response.statusText);
+        }
+
+        const mentors = await response.json();
+        return mentors;
+    } catch (error) {
+        console.error('There was an error fetching mentors:', error);
+    }
+}

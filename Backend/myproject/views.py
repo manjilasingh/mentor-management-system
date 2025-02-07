@@ -36,3 +36,20 @@ class MentorByStudentView(APIView):
             response_data = {"error": "Mentor not found for the given student ID"}
 
         return JsonResponse(response_data)
+
+class MentorListView(APIView):
+    def get(self, request):
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT id, name, photo, title, research_areas, office, office_hours, phone, email
+                FROM mentors
+            """)
+            mentors = [
+                {
+                    "id": row[0], "name": row[1], "photo": row[2], "title": row[3], 
+                    "research_areas": row[4], "office": row[5], "office_hours": row[6], 
+                    "phone": row[7], "email": row[8]
+                }
+                for row in cursor.fetchall()
+            ]
+        return JsonResponse(mentors, safe=False)
