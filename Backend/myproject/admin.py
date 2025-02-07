@@ -1,10 +1,10 @@
 from django.contrib import admin
-from .models import Student, Mentor, Mentorship, Meeting
+from .models import Student, Mentor, Mentorship, Meeting, Interest_Form
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name')
-    search_fields = ('name',)
+    list_display = ('id', 'name', 'email')
+    search_fields = ('name', 'email',)
 
 @admin.register(Mentor)
 class MentorAdmin(admin.ModelAdmin):
@@ -20,3 +20,9 @@ class MeetingAdmin(admin.ModelAdmin):
     list_display = ('id', 'mentorship', 'meeting_date')
     list_filter = ('meeting_date',)
     search_fields = ('notes',)
+
+@admin.register(Interest_Form)
+class Interest_FormAdmin(admin.ModelAdmin):
+    list_display = ('id', 'mentorship', 'form_date', 'cwid', 'preferred_name', 'email', 'major', 'minor', 'notes_for_mentor', 'research_areas')
+    list_filter = ('form_date',)
+    search_fields = ('cwid', 'preferred_name', 'email', 'major', 'minor', 'notes_for_mentor', 'research_areas')
