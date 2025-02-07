@@ -1,6 +1,7 @@
 CREATE TABLE students (
     id SERIAL PRIMARY KEY,
-    name VARCHAR(1000)
+    name VARCHAR(1000),
+    email VARCHAR(255)
 );
 
 CREATE TABLE mentors (
@@ -28,12 +29,25 @@ CREATE TABLE meeting (
     notes TEXT
 );
 
-INSERT INTO students (id, name) VALUES
-(1, 'Andrew Hahn'),
-(2, 'Bob Smith'),
-(3, 'Charlie Brown'),
-(4, 'Diana Prince'),
-(5, 'Edward Elric');
+CREATE TABLE interest_form (
+    id SERIAL PRIMARY KEY,
+    mentorship_id INT REFERENCES mentorships(id),
+    form_date DATE,
+    cwid VARCHAR(8),
+    preferred_name VARCHAR(1000),
+    email VARCHAR(255),
+    major VARCHAR(1000),
+    minor VARCHAR(1000),
+    notes_for_mentor TEXT,
+    research_areas TEXT[]
+);
+
+INSERT INTO students (id, name, email) VALUES
+(1, 'Andrew Hahn', 'ahahn@crimson.ua.edu'),
+(2, 'Bob Smith', 'bsmith@crimson.ua.edu'),
+(3, 'Charlie Brown', 'cbrown@crimson.ua.edu'),
+(4, 'Diana Prince', 'dprince@crimson.ua.edu'),
+(5, 'Edward Elric', 'eelricn@crimson.ua.edu');
 
 
 
@@ -61,3 +75,10 @@ INSERT INTO meeting (id, mentorship_id, meeting_date, notes) VALUES
 (3, 3, '2025-01-03', 'Talked about research opportunities.'),
 (4, 4, '2025-01-04', 'Explored extracurricular activities.'),
 (5, 5, '2025-01-05', 'Provided guidance on time management.');
+
+INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas) VALUES
+(1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
+(2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}'),
+(3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}'),
+(4, 4, '2025-01-03', '12332211', 'Diana', 'dprince@crimson.ua.edu', 'Computer Science', 'Mathematics','I want to find extracurricular activities.', '{"Computer Security", "Computer Theory", "Software Engineering"}'),
+(5, 5, '2025-01-04', '1224376', 'Edward', 'eelricn@crimson.ua.edu', 'Computer Science', 'Spanish','I am struggling to get my assignments done on time.', '{"Human-Centered Computing"}');
