@@ -101,11 +101,12 @@ router.get('/mentor-directory', function(req, res, next) {
 router.get('/meet-my-mentor', function(req, res, next) {
   res.render('meet-my-mentor'); 
 });
-router.get('/login', function(req, res, next) {
-  res.render('login'); 
-});
 router.get('/info-form', function(req, res, next) {
   res.render('info-form'); 
+});
+
+router.get('/welcome', (req, res) => {
+  res.render('welcome');
 });
 
 router.get('/logout', (req, res) => {

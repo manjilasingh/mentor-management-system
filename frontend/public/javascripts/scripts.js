@@ -49,24 +49,5 @@ window.addEventListener('DOMContentLoaded', event => {
         elements: '#portfolio a.portfolio-box'
     });
 
-    // Toggle Login/Logout Button
-    const loginLogoutButton = document.getElementById('login-logout-button');
-    if (loginLogoutButton) {
-        const loggedInStudentId = localStorage.getItem('loggedInStudentId');
-
-        if (loggedInStudentId) {
-            // User is logged in
-            loginLogoutButton.textContent = 'Logout';
-            loginLogoutButton.href = '#';
-            loginLogoutButton.onclick = () => {
-                localStorage.removeItem('loggedInStudentId'); // Clear login state
-                window.location.href = '/login'; // Redirect to login page
-            };
-        } else {
-            // User is not logged in
-            loginLogoutButton.textContent = 'Login';
-            loginLogoutButton.href = '/login';
-            loginLogoutButton.onclick = null; // Reset onclick behavior
-        }
-    }
+    
 });

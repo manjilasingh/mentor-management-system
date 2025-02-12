@@ -47,10 +47,11 @@ INSTALLED_APPS = [
     'authapp',
 ]
 
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-]
+# Allow all origins (for development only)
+CORS_ALLOW_ALL_ORIGINS = True
 
+# Allow credentials (cookies) to be included in requests
+CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this near the top
@@ -143,11 +144,8 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # settings.py
-load_dotenv()
-EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
-EMAIL_HOST = 'smtp.mailersend.net'  # or your SMTP server
-EMAIL_PORT = 587
-EMAIL_USE_TLS = True
-EMAIL_HOST_USER = 'MS_FrSY88@trial-3yxj6lj88dqgdo2r.mlsender.net'
-EMAIL_HOST_PASSWORD = 'mssp.RIKzSRu.neqvygm9redl0p7w.rFgZhG1'
-DEFAULT_FROM_EMAIL = 'no-reply@example.com' 
+MICROSOFT_CLIENT_ID = '3f48444e-2a9f-43c8-bd43-badbd686b6c1'
+MICROSOFT_TENANT_ID = '2a00728e-f0d0-40b4-a4e8-ce433f3fbca7'
+MICROSOFT_REDIRECT_URI = 'http://localhost:8000/authapp/microsoft/callback/'
+MICROSOFT_CLIENT_SECRET = 'zKR8Q~c4MLS5-B6QuJBbTAudcgeYRl-LHvLtqa1w'
+

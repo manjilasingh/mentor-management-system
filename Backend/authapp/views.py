@@ -1,51 +1,116 @@
-from django.core.mail import send_mail
+import requests
+from django.shortcuts import redirect
 from django.conf import settings
 from rest_framework.decorators import api_view
 from rest_framework.response import Response
-from .models import OTP
-import random
+from django.http import JsonResponse
 
-@api_view(['POST'])
-def generate_otp(request):
-    email = request.data.get('email')
-    if not email.endswith('@crimson.ua.edu'):
-        return Response({'error': 'Only crimson.ua.edu emails are allowed'}, status=400)
 
-    # Generate a 6-digit OTP
-    otp_code = str(random.randint(100000, 999999))
-
-    # Save OTP to the database
-    OTP.objects.update_or_create(email=email, defaults={'otp': otp_code})
-
-    # Send OTP via email
-    send_mail(
-        'Your OTP for Login',
-        f'Your OTP is: {otp_code}',
-        settings.EMAIL_HOST_USER,
-        [email],
-        fail_silently=False,
+@api_view(['GET'])
+def microsoft_login(request):
+    request.session.flush()
+    auth_url = (
+        f"https://login.microsoftonline.com/{settings.MICROSOFT_TENANT_ID}/oauth2/v2.0/authorize?"
+        f"client_id={settings.MICROSOFT_CLIENT_ID}&" 
+        f"response_type=code&"
+        f"redirect_uri={settings.MICROSOFT_REDIRECT_URI}&"
+        f"response_mode=query&"
+        f"scope=openid profile email User.Read"
     )
+    return redirect(auth_url)
 
-    return Response({'message': 'OTP sent successfully'})
+@api_view(['GET'])
+def microsoft_callback(request):
+    code = request.GET.get('code')
+    if not code:
+        return Response({"error": "Authorization code is missing."}, status=400)
 
-@api_view(['POST'])
-def verify_otp(request):
-    email = request.data.get('email')
-    otp = request.data.get('otp')
+    token_url = f"https://login.microsoftonline.com/{settings.MICROSOFT_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": settings.MICROSOFT_CLIENT_ID,
+        "client_secret": settings.MICROSOFT_CLIENT_SECRET,
+        "code": code,
+        "redirect_uri": settings.MICROSOFT_REDIRECT_URI,
+        "grant_type": "authorization_code",
+    }
 
     try:
-        otp_record = OTP.objects.get(email=email, otp=otp)
-         # Debugging print statements
-        print(f"Email: {email}, OTP: {otp}")
-        print(f"Stored OTP: {otp_record.otp}, Created At: {otp_record.created_at}")
+        # Exchange authorization code for an access token
+        response = requests.post(token_url, data=data)
+        response.raise_for_status()
+        token_data = response.json()
+        access_token = token_data.get('access_token')
 
-        if otp_record.is_expired():
-            otp_record.delete() 
-            return Response({'error': 'OTP hhhas expired'}, status=400)
+        if not access_token:
+            return Response({"error": "Access token not received from Microsoft."}, status=500)
 
-        # Log the user in (e.g., generate a token or session)
-        otp_record.delete()  # Clear the OTP after successful verification
-        return Response({'message': 'Login successful'})
+    except requests.exceptions.RequestException as e:
+        return Response({"error": "Failed to fetch access token."}, status=500)
 
-    except OTP.DoesNotExist:
-        return Response({'error': 'Invalid OTP'}, status=400)
+    try:
+        # Fetch user profile from Microsoft Graph API
+        profile_response = requests.get(
+            "https://graph.microsoft.com/v1.0/me",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        profile_response.raise_for_status()
+        user_profile = profile_response.json()
+         # Store user information in the session
+        request.session['user'] = {
+            'email': user_profile.get('mail'),
+            'name': user_profile.get('displayName'),
+            'access_token': access_token,  # Optional: Store the access token if needed
+        }
+        # Save the session
+        request.session.save()
+
+
+    except requests.exceptions.RequestException as e:
+        return Response({"error": "Failed to fetch user profile. Check API permissions."}, status=500)
+
+
+    # Redirect to frontend application
+    return redirect('http://localhost:3000/meet-my-mentor')
+
+@api_view(['GET'])
+def get_mentor_details(request):
+    # Check if the user is logged in
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({"error": "Not logged in."}, status=401)
+
+    email = user['email']
+
+    try:
+        # Fetch the list of students
+        students_response = requests.get('http://localhost:8000/api/students/')
+        if not students_response.ok:
+            return JsonResponse({"error": "Failed to fetch students."}, status=500)
+
+        students = students_response.json()
+
+        # Find the student with the matching email
+        student = next((s for s in students if s['email'] == email), None)
+        if not student:
+            return JsonResponse({"error": "Student not found."}, status=404)
+
+        # Fetch the mentor details for the student
+        mentor_response = requests.get(f"http://localhost:8000/api/student/{student['id']}/mentor/")
+        if not mentor_response.ok:
+            return JsonResponse({"error": "Failed to fetch mentor details."}, status=500)
+
+        mentor = mentor_response.json()
+        return JsonResponse(mentor)
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+
+@api_view(['GET'])
+def logout(request):
+    # Clear the session
+    request.session.flush()
+    return JsonResponse({"message": "Logged out successfully."})
+
+@api_view(['GET'])
+def debug_session(request):
+    return Response({"session": request.session.get('user')})
