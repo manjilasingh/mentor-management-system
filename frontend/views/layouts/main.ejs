@@ -50,6 +50,45 @@
     <script src="https://cdnjs.cloudflare.com/ajax/libs/SimpleLightbox/2.1.0/simpleLightbox.min.js"></script>
     <script src="/javascripts/scripts.js"></script>
     <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script>
-    
+    <script>
+        async function checkLoginStatus() {
+            try {
+                const response = await fetch('http://localhost:8000/authapp/debug-session/', {
+                    credentials: 'include',  // Include cookies for session-based auth
+                });
+
+                if (!response.ok) {
+                    throw new Error('Failed to fetch login status.');
+                }
+
+                const data = await response.json();
+                return data.session;  // Returns the session data if the user is logged in
+            } catch (error) {
+                console.error('Error checking login status:', error);
+                return null;
+            }
+        }
+
+        async function updateLoginButton() {
+            const loginButton = document.getElementById('login-logout-button');
+            if (!loginButton) return;
+
+            const session = await checkLoginStatus();
+            if (session) {
+                // User is logged in
+                loginButton.textContent = 'Logout';
+                loginButton.href = 'http://localhost:8000/authapp/microsoft/logout';  // Remove the href to prevent navigation
+         
+            } else {
+                // User is not logged in
+                loginButton.textContent = 'Login';
+                loginButton.href = 'http://localhost:8000/authapp/microsoft/login';  // Set the login URL
+       
+            }
+        }
+
+        // Update the login button when the page loads
+        window.addEventListener('DOMContentLoaded', updateLoginButton);
+    </script>
 </body>
 </html>

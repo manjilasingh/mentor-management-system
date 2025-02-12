@@ -109,7 +109,7 @@ def get_mentor_details(request):
 def logout(request):
     # Clear the session
     request.session.flush()
-    return JsonResponse({"message": "Logged out successfully."})
+    return redirect('http://localhost:3000')
 
 @api_view(['GET'])
 def debug_session(request):
