@@ -1,12 +1,3 @@
-/*!
-* Start Bootstrap - Creative v7.0.7 (https://startbootstrap.com/theme/creative)
-* Copyright 2013-2023 Start Bootstrap
-* Licensed under MIT (https://github.com/StartBootstrap/startbootstrap-creative/blob/master/LICENSE)
-*/
-//
-// Scripts
-// 
-
 window.addEventListener('DOMContentLoaded', event => {
 
     // Navbar shrink function
@@ -58,4 +49,24 @@ window.addEventListener('DOMContentLoaded', event => {
         elements: '#portfolio a.portfolio-box'
     });
 
+    // Toggle Login/Logout Button
+    const loginLogoutButton = document.getElementById('login-logout-button');
+    if (loginLogoutButton) {
+        const loggedInStudentId = localStorage.getItem('loggedInStudentId');
+
+        if (loggedInStudentId) {
+            // User is logged in
+            loginLogoutButton.textContent = 'Logout';
+            loginLogoutButton.href = '#';
+            loginLogoutButton.onclick = () => {
+                localStorage.removeItem('loggedInStudentId'); // Clear login state
+                window.location.href = '/login'; // Redirect to login page
+            };
+        } else {
+            // User is not logged in
+            loginLogoutButton.textContent = 'Login';
+            loginLogoutButton.href = '/login';
+            loginLogoutButton.onclick = null; // Reset onclick behavior
+        }
+    }
 });
