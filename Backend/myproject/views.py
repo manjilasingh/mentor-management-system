@@ -6,8 +6,9 @@ from django.db import connection
 class StudentListView(APIView):
     def get(self, request):
         with connection.cursor() as cursor:
-            cursor.execute("SELECT id, Name FROM Students")
-            students = [{"id": row[0], "Name": row[1]} for row in cursor.fetchall()]
+            # Include the email field in the SELECT query
+            cursor.execute("SELECT id, Name, email FROM Students")
+            students = [{"id": row[0], "Name": row[1], "email": row[2]} for row in cursor.fetchall()]
         return JsonResponse(students, safe=False)
 
 class MentorListView(APIView):

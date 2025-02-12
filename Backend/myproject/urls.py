@@ -25,4 +25,5 @@ urlpatterns = [
     path('api/mentors/', MentorListView.as_view(), name='mentor-list'),  # Add this line
     path('api/student/<int:student_id>/mentor/', MentorByStudentView.as_view(), name='student-mentor'),  # Add this line
     path('api/mentors/', MentorListView.as_view(), name='mentor-list'),
+    path('authapp/', include('authapp.urls')),
 ]

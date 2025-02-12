@@ -20,3 +20,4 @@ echo "from django.contrib.auth import get_user_model; \
 
 # Start the Django server
 exec python manage.py runserver 0.0.0.0:8000
+
