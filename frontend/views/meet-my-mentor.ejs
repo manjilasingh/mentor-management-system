@@ -6,14 +6,7 @@
         Schedule a meeting with your mentor to discuss your academic and career goals.
       </p>
   
-      <!-- Student selection drop-down -->
-      <div class="student-selection text-center mb-4">
-        <label for="student-select">Select your name:</label>
-        <select id="student-select">
-          <option value="">-- Select a student --</option>
-        </select>
-      </div>
-  
+
       <!-- Mentor information container (initially hidden) -->
       <div class="mentor-info text-center" id="mentor-info" style="display:none;">
         <img id="mentor-photo" src="" width="250px" alt="Mentor Picture" />
@@ -29,70 +22,46 @@
     </div>
   
     <script>
-      // Fetch the list of students from the backend
-      async function fetchStudents() {
-        try {
-          const response = await fetch('http://localhost:8000/api/students/');
-          if (!response.ok) {
-            throw new Error('Failed to fetch students: ' + response.statusText);
+      // Retrieve the logged-in student ID from localStorage
+      const loggedInStudentId = localStorage.getItem('loggedInStudentId');
+      if (!loggedInStudentId) {
+          // Redirect to the login page if the student is not logged in
+          window.location.href = '/login';
+      }
+
+      // Fetch the mentor for the logged-in student
+      async function fetchMentorDetails(studentId) {
+          try {
+              const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
+              if (!response.ok) {
+                  throw new Error('Failed to fetch mentor details');
+              }
+              return await response.json();
+          } catch (error) {
+              console.error('Error fetching mentor details:', error);
+              return null;
           }
-          return await response.json();
-        } catch (error) {
-          console.error('Error fetching students:', error);
-        }
       }
-  
-      // Fetch the mentor for a given student ID
-      async function fetchStudentMentor(studentId) {
-        try {
-          const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
-          if (!response.ok) {
-            throw new Error('Failed to fetch mentor: ' + response.statusText);
+
+      // Display mentor details
+      async function displayMentorDetails() {
+          const mentor = await fetchMentorDetails(loggedInStudentId);
+          const mentorInfoDiv = document.getElementById('mentor-info');
+
+          if (mentor) {
+              document.getElementById('mentor-photo').src = mentor.photo;
+              document.getElementById('mentor-name').textContent = mentor.name;
+              document.getElementById('mentor-title').textContent = mentor.title;
+              document.getElementById('mentor-office').textContent = "Office: " + mentor.office;
+              document.getElementById('mentor-email').innerHTML = `Email: <a href="mailto:${mentor.email}">${mentor.email}</a>`;
+              mentorInfoDiv.style.display = 'block';
+          } else {
+              mentorInfoDiv.innerHTML = '<p class="text-center">No mentor found.</p>';
           }
-          return await response.json();
-        } catch (error) {
-          console.error('Error fetching mentor:', error);
-        }
       }
-  
-      // Populate the drop-down with student options
-      async function populateStudents() {
-        const students = await fetchStudents();
-        const select = document.getElementById('student-select');
-        if (students && Array.isArray(students)) {
-          students.forEach(student => {
-            const option = document.createElement('option');
-            option.value = student.id;
-            option.textContent = student.Name;
-            select.appendChild(option);
-          });
-        }
-      }
-  
-      // Listen for changes to the student selection drop-down
-      document.getElementById('student-select').addEventListener('change', async function() {
-        const studentId = this.value;
-        const mentorInfoDiv = document.getElementById('mentor-info');
-  
-        if (!studentId) {
-          mentorInfoDiv.style.display = 'none';
-          return;
-        }
-  
-        // Fetch and display the mentor information for the selected student
-        const mentor = await fetchStudentMentor(studentId);
-        if (mentor) {
-          document.getElementById('mentor-photo').src = mentor.photo;
-          document.getElementById('mentor-name').textContent = mentor.name;
-          document.getElementById('mentor-title').textContent = mentor.title;
-          document.getElementById('mentor-office').textContent = "Office: " + mentor.office;
-          document.getElementById('mentor-email').innerHTML = `Email: <a href="mailto:${mentor.email}">${mentor.email}</a>`;
-          mentorInfoDiv.style.display = 'block';
-        }
-      });
-  
-      // Initialize the page by loading the students
-      populateStudents();
+
+      // Call the function to display mentor details
+      displayMentorDetails();
     </script>
   </body>
   

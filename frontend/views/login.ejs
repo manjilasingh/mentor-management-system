@@ -2,22 +2,108 @@
     <div class="container px-4 px-lg-5">
         <h2 class="text-center mt-0">Login Portal</h2>
         <hr class="divider" />
-        <p class="text-center text-muted">Access your account using your MyBama credentials.</p>
+        <p class="text-center text-muted">Access your account using your Crimson email address.</p>
         
         <div class="row justify-content-center">
             <div class="col-md-6">
-                <form action="/login" method="POST">
-                    <div class="form-group">
-                        <label for="username">Username</label>
-                        <input type="text" id="username" name="username" class="form-control" required>
-                    </div>
-                    <div class="form-group">
-                        <label for="password">Password</label>
-                        <input type="password" id="password" name="password" class="form-control" required>
-                    </div>
-                    <button type="submit" class="btn btn-primary btn-block">Login</button>
-                </form>
+                <!-- Step 1: Enter Email -->
+                <div id="email-step">
+                    <form id="email-form">
+                        <div class="form-group">
+                            <label for="email">Crimson Email Address</label>
+                            <input type="email" id="email" name="email" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Send OTP</button>
+                    </form>
+                </div>
+
+                <!-- Step 2: Enter OTP -->
+                <div id="otp-step" style="display: none;">
+                    <form id="otp-form">
+                        <div class="form-group">
+                            <label for="otp">Verification Code</label>
+                            <input type="text" id="otp" name="otp" class="form-control" required>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-block">Verify OTP</button>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
+
+    <script>
+        // Step 1: Send Email and Request OTP
+        document.getElementById('email-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+
+            try {
+                const response = await fetch('http://localhost:8000/authapp/generate-otp/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email }),
+                });
+
+                const data = await response.json();
+                if (response.ok) {
+                    alert(data.message);
+                    // Show OTP step
+                    document.getElementById('email-step').style.display = 'none';
+                    document.getElementById('otp-step').style.display = 'block';
+                } else {
+                    alert(data.error || 'Failed to send OTP');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('An error occurred. Please try again.');
+            }
+        });
+
+        // Step 2: Verify OTP
+        document.getElementById('otp-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const email = document.getElementById('email').value;
+            const otp = document.getElementById('otp').value;
+
+            try {
+                // Step 1: Verify OTP
+                const otpResponse = await fetch('http://localhost:8000/authapp/verify-otp/', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, otp }),
+                });
+
+                const otpData = await otpResponse.json();
+                if (!otpResponse.ok) {
+                    throw new Error(otpData.error || 'Invalid OTP');
+                }
+
+                // Step 2: Check if the email exists in the students list
+                const studentsResponse = await fetch('http://localhost:8000/api/students/');
+                if (!studentsResponse.ok) {
+                    throw new Error('Failed to fetch students');
+                }
+                const students = await studentsResponse.json();
+
+                // Find the student with the matching email
+                const student = students.find(student => student.email === email);
+                if (!student) {
+                    throw new Error('Student not found');
+                }
+
+                // Save the student's ID in localStorage
+                localStorage.setItem('loggedInStudentId', student.id);
+                // Redirect to the "Meet My Mentor" page
+                window.location.href = '/meet-my-mentor';
+            } catch (error) {
+                console.error('Error:', error);
+                alert(error.message || 'An error occurred. Please try again.');
+            }
+            
+        });
+    </script>
 </body>
