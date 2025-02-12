@@ -1,5 +1,6 @@
 var express = require('express');
 var router = express.Router();
+const fetch = require('node-fetch');
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
@@ -105,5 +106,53 @@ router.get('/login', function(req, res, next) {
 });
 router.get('/info-form', function(req, res, next) {
   res.render('info-form'); 
+});
+
+router.get('/logout', (req, res) => {
+  res.render('logout');
+});
+router.post('/send-otp', async (req, res) => {
+  const { email } = req.body;
+
+  // Forward the request to Django backend
+  try {
+      const response = await fetch('http://localhost:8000/authapp/generate-otp/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+          res.json({ message: 'OTP sent successfully' });
+      } else {
+          res.status(400).json(data);
+      }
+  } catch (error) {
+      res.status(500).json({ error: 'Server error' });
+  }
+});
+
+router.post('/verify-otp', async (req, res) => {
+  const { email, otp } = req.body;
+
+  // Verify OTP via Django backend
+  try {
+      const response = await fetch('http://localhost:8000/authapp/verify-otp/', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email, otp })
+      });
+
+      const data = await response.json();
+      if (response.ok) {
+          req.session.user = { email };  // Store Crimson email in session
+          res.json({ message: 'Login successful' });
+      } else {
+          res.status(400).json(data);
+      }
+  } catch (error) {
+      res.status(500).json({ error: 'Server error' });
+  }
 });
 module.exports = router;
