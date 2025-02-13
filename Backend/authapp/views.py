@@ -1,0 +1,116 @@
+import requests
+from django.shortcuts import redirect
+from django.conf import settings
+from rest_framework.decorators import api_view
+from rest_framework.response import Response
+from django.http import JsonResponse
+
+
+@api_view(['GET'])
+def microsoft_login(request):
+    request.session.flush()
+    auth_url = (
+        f"https://login.microsoftonline.com/{settings.MICROSOFT_TENANT_ID}/oauth2/v2.0/authorize?"
+        f"client_id={settings.MICROSOFT_CLIENT_ID}&" 
+        f"response_type=code&"
+        f"redirect_uri={settings.MICROSOFT_REDIRECT_URI}&"
+        f"response_mode=query&"
+        f"scope=openid profile email User.Read"
+    )
+    return redirect(auth_url)
+
+@api_view(['GET'])
+def microsoft_callback(request):
+    code = request.GET.get('code')
+    if not code:
+        return Response({"error": "Authorization code is missing."}, status=400)
+
+    token_url = f"https://login.microsoftonline.com/{settings.MICROSOFT_TENANT_ID}/oauth2/v2.0/token"
+    data = {
+        "client_id": settings.MICROSOFT_CLIENT_ID,
+        "client_secret": settings.MICROSOFT_CLIENT_SECRET,
+        "code": code,
+        "redirect_uri": settings.MICROSOFT_REDIRECT_URI,
+        "grant_type": "authorization_code",
+    }
+
+    try:
+        # Exchange authorization code for an access token
+        response = requests.post(token_url, data=data)
+        response.raise_for_status()
+        token_data = response.json()
+        access_token = token_data.get('access_token')
+
+        if not access_token:
+            return Response({"error": "Access token not received from Microsoft."}, status=500)
+
+    except requests.exceptions.RequestException as e:
+        return Response({"error": "Failed to fetch access token."}, status=500)
+
+    try:
+        # Fetch user profile from Microsoft Graph API
+        profile_response = requests.get(
+            "https://graph.microsoft.com/v1.0/me",
+            headers={"Authorization": f"Bearer {access_token}"},
+        )
+        profile_response.raise_for_status()
+        user_profile = profile_response.json()
+         # Store user information in the session
+        request.session['user'] = {
+            'email': user_profile.get('mail'),
+            'name': user_profile.get('displayName'),
+            'access_token': access_token,  # Optional: Store the access token if needed
+        }
+        # Save the session
+        request.session.save()
+
+
+    except requests.exceptions.RequestException as e:
+        return Response({"error": "Failed to fetch user profile. Check API permissions."}, status=500)
+
+
+    # Redirect to frontend application
+    return redirect('http://localhost:3000/meet-my-mentor')
+
+@api_view(['GET'])
+def get_mentor_details(request):
+    # Check if the user is logged in
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({"error": "Not logged in."}, status=401)
+
+    email = user['email']
+
+    try:
+        # Fetch the list of students
+        students_response = requests.get('http://localhost:8000/api/students/')
+        if not students_response.ok:
+            return JsonResponse({"error": "Failed to fetch students."}, status=500)
+
+        students = students_response.json()
+
+        # Find the student with the matching email
+        student = next((s for s in students if s['email'] == email), None)
+        if not student:
+            return JsonResponse({"error": "Student not found."}, status=404)
+
+        # Fetch the mentor details for the student
+        mentor_response = requests.get(f"http://localhost:8000/api/student/{student['id']}/mentor/")
+        if not mentor_response.ok:
+            return JsonResponse({"error": "Failed to fetch mentor details."}, status=500)
+
+        mentor = mentor_response.json()
+        return JsonResponse(mentor)
+
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)
+
+@api_view(['GET'])
+def logout(request):
+    # Clear the session
+    request.session.flush()
+    return redirect('http://localhost:3000')
+
+@api_view(['GET'])
+def debug_session(request):
+    return Response({"session": request.session.get('user')})

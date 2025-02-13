@@ -12,6 +12,8 @@ https://docs.djangoproject.com/en/5.1/ref/settings/
 
 from pathlib import Path
 import os
+from dotenv import load_dotenv
+
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -41,12 +43,15 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'rest_framework',
     'corsheaders',
-    'myproject'
+    'myproject',
+    'authapp',
 ]
 
-CORS_ALLOWED_ORIGINS = [
-    'http://localhost:3000',
-]
+# Allow all origins (for development only)
+CORS_ALLOW_ALL_ORIGINS = True
+
+# Allow credentials (cookies) to be included in requests
+CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this near the top
@@ -137,3 +142,10 @@ STATIC_URL = 'static/'
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# settings.py
+MICROSOFT_CLIENT_ID = '3f48444e-2a9f-43c8-bd43-badbd686b6c1'
+MICROSOFT_TENANT_ID = '2a00728e-f0d0-40b4-a4e8-ce433f3fbca7'
+MICROSOFT_REDIRECT_URI = 'http://localhost:8000/authapp/microsoft/callback/'
+MICROSOFT_CLIENT_SECRET = 'zKR8Q~c4MLS5-B6QuJBbTAudcgeYRl-LHvLtqa1w'
+
