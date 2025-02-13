@@ -49,6 +49,7 @@ INSTALLED_APPS = [
 
 # Allow all origins (for development only)
 CORS_ALLOW_ALL_ORIGINS = True
+CSRF_TRUSTED_ORIGINS = ['http://*.127.0.0', 'http://localhost:3000']
 
 # Allow credentials (cookies) to be included in requests
 CORS_ALLOW_CREDENTIALS = True
