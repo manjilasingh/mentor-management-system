@@ -43,7 +43,7 @@ CREATE TABLE interest_form (
     research_areas TEXT[]
 );
 
-INSERT INTO students (id, name, email) VALUES
+INSERT INTO students (id, name, email, cwid) VALUES
 (1, 'Andrew Hahn', 'ahahn@crimson.ua.edu','12345678'),
 (2, 'Bob Smith', 'bsmith@crimson.ua.edu', '17654321'),
 (3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344'),
