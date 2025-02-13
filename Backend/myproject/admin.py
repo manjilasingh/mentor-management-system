@@ -3,8 +3,8 @@ from .models import Student, Mentor, Mentorship, Meeting, Interest_Form
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'email')
-    search_fields = ('name', 'email',)
+    list_display = ('id', 'name', 'email', 'cwid')
+    search_fields = ('name', 'email', 'cwid',)
 
 @admin.register(Mentor)
 class MentorAdmin(admin.ModelAdmin):

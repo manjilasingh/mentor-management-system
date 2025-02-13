@@ -1,7 +1,8 @@
 CREATE TABLE students (
     id SERIAL PRIMARY KEY,
     name VARCHAR(1000),
-    email VARCHAR(255)
+    email VARCHAR(255),
+    cwid VARCHAR(8)
 );
 
 CREATE TABLE mentors (
@@ -43,11 +44,11 @@ CREATE TABLE interest_form (
 );
 
 INSERT INTO students (id, name, email) VALUES
-(1, 'Andrew Hahn', 'ahahn@crimson.ua.edu'),
-(2, 'Bob Smith', 'bsmith@crimson.ua.edu'),
-(3, 'Charlie Brown', 'cbrown@crimson.ua.edu'),
-(4, 'Diana Prince', 'dprince@crimson.ua.edu'),
-(5, 'Edward Elric', 'eelricn@crimson.ua.edu');
+(1, 'Andrew Hahn', 'ahahn@crimson.ua.edu','12345678'),
+(2, 'Bob Smith', 'bsmith@crimson.ua.edu', '17654321'),
+(3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344'),
+(4, 'Diana Prince', 'dprince@crimson.ua.edu', '12332211'),
+(5, 'Edward Elric', 'eelricn@crimson.ua.edu', '1224376');
 
 
 
@@ -88,3 +89,4 @@ SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));
 SELECT setval('mentors_id_seq', (SELECT MAX(id) FROM mentors));
 SELECT setval('mentorships_id_seq', (SELECT MAX(id) FROM mentorships));
 SELECT setval('meeting_id_seq', (SELECT MAX(id) FROM meeting));
+SELECT setval('interest_form_id_seq', (SELECT MAX(id) FROM interest_form));

@@ -13,6 +13,7 @@
         <h3 id="mentor-name"></h3>
         <p id="mentor-title"></p>
         <p id="mentor-office"></p>
+        <p id="mentor-office-hours"></p>
         <p id="mentor-email"></p>
       </div>
   
@@ -48,6 +49,7 @@
             document.getElementById('mentor-name').textContent = mentor.name;
             document.getElementById('mentor-title').textContent = mentor.title;
             document.getElementById('mentor-office').textContent = "Office: " + mentor.office;
+            document.getElementById('mentor-office-hours').textContent = "Office Hours: " + mentor.office_hours;
             document.getElementById('mentor-email').innerHTML = `Email: <a href="mailto:${mentor.email}">${mentor.email}</a>`;
             mentorInfoDiv.style.display = 'block';
         } else {

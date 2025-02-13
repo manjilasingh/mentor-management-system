@@ -4,6 +4,7 @@ from django.contrib.postgres.fields import ArrayField
 class Student(models.Model):
     name = models.CharField(max_length=1000)
     email = models.CharField(max_length=255)
+    cwid = models.CharField(max_length=8)
 
     class Meta:
         db_table = 'students'
