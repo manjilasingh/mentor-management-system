@@ -16,7 +16,7 @@ Including another URLconf
 """
 from django.contrib import admin
 from django.urls import path, include
-from .views import StudentListView, MentorListView, MentorByStudentView, MentorListView  
+from .views import StudentListView, MentorListView, MentorByStudentView, MentorListView, AddInterestFormView  
     
 
 urlpatterns = [
@@ -26,4 +26,5 @@ urlpatterns = [
     path('api/student/<int:student_id>/mentor/', MentorByStudentView.as_view(), name='student-mentor'),  # Add this line
     path('api/mentors/', MentorListView.as_view(), name='mentor-list'),
     path('authapp/', include('authapp.urls')),
+    path('api/interest_form/add_interest_form/', AddInterestFormView.as_view(), name='add_interest_form')
 ]

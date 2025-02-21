@@ -70,7 +70,7 @@ def microsoft_callback(request):
 
 
     # Redirect to frontend application
-    return redirect('http://localhost:3000/meet-my-mentor')
+    return redirect('http://localhost:3000/')
 
 @api_view(['GET'])
 def get_mentor_details(request):

@@ -2,28 +2,39 @@
     <div class="container px-4 px-lg-5">
         <h2 class="text-center mt-0">Information Form</h2>
         <hr class="divider" />
-        <form action="/submit-info" method="POST">
+        <!-- <form action="/submit-info" method="POST"> -->
+        <form action="http://localhost:8000/api/interest_form/add_interest_form/" method="POST">
             <div class="form-group">
                 <label for="cwid">CWID</label>
                 <input type="text" id="cwid" name="cwid" class="form-control" required>
             </div>
             
             <div class="form-group">
-                <label for="preferred-name">Preferred Name</label>
-                <input type="text" id="preferred-name" name="preferredName" class="form-control">
+                <label for="preferredName">Preferred Name</label>
+                <input type="text" id="preferredName" name="preferredName" class="form-control">
             </div>
             
-            <div class="form-group">
+            <!-- <div class="form-group">
                 <label for="email">University Email</label>
                 <input type="email" id="email" name="email" class="form-control" required>
+            </div> -->
+
+            <div class="form-group">
+                <label for="email">University Email</label>
+                <input type="text" id="email" name="email" class="form-control" required>
             </div>
             
-            <div class="form-group">
-                <label for="primary-major">Primary Major</label>
-                <select id="primary-major" name="primaryMajor" class="form-control">
-                    <option value="cs">Computer Science</option>
+            <!-- <div class="form-group">
+                <label for="primaryMajor">Primary Major</label>
+                <select id="primaryMajor" name="primaryMajor" class="form-control">
+                    <option value="computer-science">Computer Science</option>
                     <option value="cybersecurity">Cybersecurity</option>
                 </select>
+            </div> -->
+
+            <div class="form-group">
+                <label for="primaryMajor">Primary Major</label>
+                <input type="text" id="primaryMajor" name="primaryMajor" class="form-control">
             </div>
             
             <div class="form-group">
