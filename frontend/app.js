@@ -7,6 +7,8 @@ var logger = require('morgan');
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 const expressLayouts = require('express-ejs-layouts');
+const helmet = require('helmet');
+
 
 var app = express();
 
@@ -15,6 +17,11 @@ app.set('views', path.join(__dirname, 'views'));
 app.set('view engine', 'ejs');
 app.use(expressLayouts);
 app.set('layout', 'layouts/main');
+
+app.use(helmet());
+
+app.use(helmet.frameguard({ action: 'deny' }));
+app.use(helmet.xssFilter());
 
 app.use(logger('dev'));
 app.use(express.json());
