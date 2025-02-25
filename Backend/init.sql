@@ -44,7 +44,7 @@ CREATE TABLE interest_form (
 );
 
 INSERT INTO students (id, name, email, cwid) VALUES
-(1, 'Andrew Hahn', 'ahahn@crimson.ua.edu','12345678'),
+(1, 'Andrew Hahn', 'ahahn1@crimson.ua.edu','12345678'),
 (2, 'Bob Smith', 'bsmith@crimson.ua.edu', '17654321'),
 (3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344'),
 (4, 'Diana Prince', 'dprince@crimson.ua.edu', '12332211'),

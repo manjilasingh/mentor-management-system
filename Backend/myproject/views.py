@@ -125,3 +125,44 @@ class AddInterestFormView(APIView):
                 return HttpResponse("Form is invalid.")
         else:
           return HttpResponse("Method not allowed")
+        
+@method_decorator(csrf_exempt, name='dispatch')
+class AddMeetingView(APIView):
+    def post(self, request):
+        # Parse JSON data
+        try:
+            data = json.loads(request.body)
+            meeting_date = data.get('meeting_date')
+            notes = data.get('notes')
+        except Exception as e:
+            return JsonResponse({"error": "Invalid data format."}, status=400)
+        
+        # Ensure user is logged in (similar to get_mentor_details)
+        user = request.session.get('user')
+        if not user:
+            return JsonResponse({"error": "Not logged in."}, status=401)
+        email = user['email']
+        
+        # Find the student record for this email
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id FROM students WHERE email = %s", [email])
+            student = cursor.fetchone()
+            if not student:
+                return JsonResponse({"error": "Student not found."}, status=404)
+            student_id = student[0]
+            
+            # Get the mentorship record associated with this student
+            cursor.execute("SELECT id FROM mentorships WHERE student_id = %s", [student_id])
+            mentorship = cursor.fetchone()
+            if not mentorship:
+                return JsonResponse({"error": "Mentorship not found."}, status=404)
+            mentorship_id = mentorship[0]
+            
+            # Insert the new meeting into the meeting table (see Meeting model in :contentReference[oaicite:2]{index=2})
+            cursor.execute("""
+                INSERT INTO meeting (mentorship_id, meeting_date, notes)
+                VALUES (%s, %s, %s) RETURNING id
+            """, [mentorship_id, meeting_date, notes])
+            meeting_id = cursor.fetchone()[0]
+        
+        return JsonResponse({"message": "Meeting added successfully", "meeting_id": meeting_id})
