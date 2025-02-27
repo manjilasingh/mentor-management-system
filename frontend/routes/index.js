@@ -1,7 +1,6 @@
 var express = require('express');
 var router = express.Router();
 const fetch = require('node-fetch');
-
 /* GET home page. */
 router.get('/', function(req, res, next) {
   res.render('index', { title: 'Express' });
@@ -9,9 +8,6 @@ router.get('/', function(req, res, next) {
 
 const gettingStartedRoute = require('./getting-started.js');
 router.use('/getting-started', gettingStartedRoute);
-
-const infoFormRoute = require('./info-form');
-router.use('/info-form', infoFormRoute);
 
 const mentorDirectoryRoute = require('./mentor-directory');
 router.use('/mentor-directory', mentorDirectoryRoute);

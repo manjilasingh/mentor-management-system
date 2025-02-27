@@ -21,30 +21,10 @@
       <a class="btn btn-primary btn-xl" href="/schedule-meeting">Schedule a Meeting</a>
     </div>
     
-    <!-- New button to open the meeting modal -->
-    <div class="text-center mt-4">
-      <button id="openMeetingModal" class="btn btn-secondary btn-xl">Add Meeting</button>
-    </div>
+    <!-- Removed the "Add Meeting" button -->
   </div>
 
-  <!-- Modal for adding a meeting -->
-  <div id="meetingModal" class="modal" style="display:none; position: fixed; z-index: 1; left:0; top:0; width:100%; height:100%; overflow:auto; background-color: rgba(0,0,0,0.4);">
-    <div class="modal-content" style="background-color:#fefefe; margin: 15% auto; padding: 20px; border: 1px solid #888; width: 80%;">
-      <span id="closeModal" class="close" style="color: #aaa; float:right; font-size: 28px; font-weight:bold; cursor:pointer;">&times;</span>
-      <h3>Add a Meeting</h3>
-      <form id="meetingForm">
-        <div class="form-group">
-          <label for="meetingDate">Meeting Date:</label>
-          <input type="date" id="meetingDate" name="meeting_date" class="form-control" required>
-        </div>
-        <div class="form-group">
-          <label for="meetingNotes">Notes:</label>
-          <textarea id="meetingNotes" name="notes" class="form-control" required></textarea>
-        </div>
-        <button type="submit" class="btn btn-primary mt-2">Submit</button>
-      </form>
-    </div>
-  </div>
+  <!-- Removed the modal for adding a meeting -->
 
   <script>
     async function fetchMentorDetails() {
@@ -83,55 +63,6 @@
     // Call the function to display mentor details
     displayMentorDetails();
 
-    // Modal functionality
-    const modal = document.getElementById("meetingModal");
-    const openModalBtn = document.getElementById("openMeetingModal");
-    const closeModalSpan = document.getElementById("closeModal");
-
-    // Open the modal when the button is clicked
-    openModalBtn.addEventListener("click", () => {
-      modal.style.display = "block";
-    });
-
-    // Close the modal when the "x" is clicked
-    closeModalSpan.addEventListener("click", () => {
-      modal.style.display = "none";
-    });
-
-    // Close modal when clicking outside the modal content
-    window.addEventListener("click", (event) => {
-      if (event.target == modal) {
-        modal.style.display = "none";
-      }
-    });
-
-    // Handle meeting form submission
-    document.getElementById("meetingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-      const meetingDate = document.getElementById("meetingDate").value;
-      const meetingNotes = document.getElementById("meetingNotes").value;
-      
-      try {
-        const response = await fetch("http://localhost:8000/api/meeting/add/", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          credentials: "include", // include cookies in the request
-          body: JSON.stringify({
-            meeting_date: meetingDate,
-            notes: meetingNotes
-          }),
-        });
-        
-        if (response.ok) {
-          alert("Meeting added successfully!");
-          modal.style.display = "none";
-        } else {
-          const err = await response.json();
-          alert("Error: " + (err.error || "Unknown error."));
-        }
-      } catch (error) {
-        console.error("Error adding meeting:", error);
-      }
-    });
+    // Removed modal functionality and meeting form submission code
   </script>
 </body>
