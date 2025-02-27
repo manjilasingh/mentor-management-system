@@ -105,6 +105,9 @@ router.get('/meet-my-mentor', function(req, res, next) {
 router.get('/info-form', function(req, res, next) {
   res.render('info-form'); 
 });
+router.get('/log-meeting', function(req, res, next) {
+  res.render('log-meeting'); 
+});
 
 router.get('/welcome', (req, res) => {
   res.render('welcome');
