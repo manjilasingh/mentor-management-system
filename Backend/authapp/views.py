@@ -108,6 +108,32 @@ def get_mentor_details(request):
         return JsonResponse({"error": str(e)}, status=500)
 
 @api_view(['GET'])
+def check_student_exists(request):
+    # Check if the user is logged in
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({"error": "Not logged in."}, status=401)
+
+    email = user['email']
+
+    try:
+        # Fetch the list of students
+        students_response = requests.get('http://localhost:8000/api/students/')
+        if not students_response.ok:
+            return JsonResponse({"error": "Failed to fetch students."}, status=500)
+
+        students = students_response.json()
+
+        # Find the student with the matching email
+        student = next((s for s in students if s['email'] == email), None)
+        
+        # Return true if the student is found
+        return JsonResponse({"exists": bool(student)})
+
+    except Exception as e:
+        return JsonResponse({"exists": False, "error": str(e)}, status=500)
+
+@api_view(['GET'])
 def logout(request):
     # Clear the session
     request.session.flush()

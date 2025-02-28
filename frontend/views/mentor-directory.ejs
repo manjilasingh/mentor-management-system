@@ -24,13 +24,31 @@
                 document.getElementById('mentor-list').innerHTML = '<p class="text-center text-danger">Failed to load mentors. Please try again later.</p>';
             }
         }
+		
+		async function checkStudentExists() {
+			try {
+				const response = await fetch('http://localhost:8000/authapp/api/check-student-exists/', {
+					credentials: 'include',  // Include cookies for session-based auth
+				});
+				const data = await response.json();
+				return data.exists;
+			} catch (error) {
+				console.error("Error checking student existence:", error);
+				return false;
+			}
+		}
 
         function displayMentors(mentors) {
             const mentorList = document.getElementById('mentor-list');
             mentorList.innerHTML = '';
 
-            mentors.forEach(mentor => {
-                const mentorCard = `
+            checkStudentExists().then(studentExists => {
+				for (const mentor of mentors) {
+					const emailLink = studentExists
+						? `<div><i class="bi bi-envelope me-2"></i><a href="mailto:gsnothnagel@crimson.ua.edu?subject=Mentor%20Change%20Request&body=This%20student%20is%20requesting%20a%20mentor%20change%20to%20${mentor.email}" class="text-primary text-decoration-none">Request change to this mentor</a></div>`
+						: `<div class="text-muted"><i class="bi bi-envelope me-2"></i>Login to request mentor change</div>`;
+                
+				const mentorCard = `
                     <div class="col-md-6 col-lg-4">
                         <div class="card h-100 shadow-sm hover-shadow-lg transition-all">
                             <img src="${mentor.photo}" alt="Picture of ${mentor.name}" class="card-img-top" />
@@ -47,13 +65,16 @@
                                     <div><i class="bi bi-geo-alt me-2"></i>${mentor.office}</div>
                                     <div><i class="bi bi-telephone me-2"></i>${mentor.phone}</div>
                                     <div><i class="bi bi-envelope me-2"></i><a href="mailto:${mentor.email}" class="text-primary text-decoration-none">Send email</a></div>
+									${emailLink}
                                 </div>
                             </div>
                         </div>
                     </div>
                 `;
-                mentorList.insertAdjacentHTML('beforeend', mentorCard);
-            });
+				
+				mentorList.insertAdjacentHTML("beforeend", mentorCard);
+				}
+			}).catch(error => console.error("Error checking student existence:", error));
         }
 
         // Fetch and display mentors on page load

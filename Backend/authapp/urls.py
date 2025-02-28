@@ -7,4 +7,5 @@ urlpatterns = [
     path('microsoft/callback/', views.microsoft_callback, name='microsoft_callback'),
     path('api/mentor/', views.get_mentor_details, name='get_mentor_details'),
     path('debug-session/', views.debug_session, name='debug_session'),
+    path('api/check-student-exists/', views.check_student_exists, name='check_student_exists'),
 ]
