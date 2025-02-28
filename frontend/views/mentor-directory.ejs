@@ -45,7 +45,7 @@
             checkStudentExists().then(studentExists => {
 				for (const mentor of mentors) {
 					const emailLink = studentExists
-						? `<div><i class="bi bi-envelope me-2"></i><a href="mailto:gsnothnagel@crimson.ua.edu?subject=Mentor%20Change%20Request&body=This%20student%20is%20requesting%20a%20mentor%20change%20to%20${mentor.email}" class="text-primary text-decoration-none">Request change to this mentor</a></div>`
+						? `<div><i class="bi bi-envelope me-2"></i><a href="mailto:anderson@cs.ua.edu?subject=Mentor%20Change%20Request&body=This%20student%20is%20requesting%20a%20mentor%20change%20to%20${mentor.email}" class="text-primary text-decoration-none">Request change to this mentor</a></div>`
 						: `<div class="text-muted"><i class="bi bi-envelope me-2"></i>Login to request mentor change</div>`;
                 
 				const mentorCard = `
