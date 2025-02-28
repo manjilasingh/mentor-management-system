@@ -67,64 +67,80 @@ class MentorListView(APIView):
 @method_decorator(csrf_exempt, name='dispatch')
 class AddInterestFormView(APIView):
     def post(self, request):
-        if request.method == 'POST':
-            form = InterestForm(request.POST)
-            if form.is_valid():
+        try:
+            # data = json.loads(request.body)
+            # meeting_date = data.get('meeting_date')
+            # notes = data.get('notes')
+            data = json.loads(request.body)
+            cwid = data.get('cwid')
+            preferred_name = data.get('preferredName')
+            email = data.get('email')
+            major = data.get('primaryMajor')
+            minor = data.get('minor')
+            notes_for_mentor = data.get('about')
+            raw_research_areas = data.get('interests')
+            rawDate = date.today()
+            form_date = rawDate.strftime("%Y-%m-%d")
+            raw_research_areas = raw_research_areas.replace("'", '"')
+            research_areas = "{" + raw_research_areas + "}"
+        except Exception as e:
+            return JsonResponse({"error": "Invalid data format."}, status=400)
+        # Ensure user is logged in (similar to get_mentor_details)
+        user = request.session.get('user')
+        if not user:
+            return JsonResponse({"error": "Not logged in."}, status=401)
+        #email = user['email']
+
+        #OLD CODE vvv
+        #if request.method == 'POST':
+         #   form = InterestForm(request.POST)
+          #  if form.is_valid():
             #a = 1
             #if a is 1:
                 # Process the valid data
-                cwid = form.cleaned_data['cwid']
-                preferred_name = form.cleaned_data['preferredName']
-                email = form.cleaned_data['email']
-                major = form.cleaned_data['primaryMajor']
-                minor = form.cleaned_data['minor']
-                notes_for_mentor = form.cleaned_data['about']
-                raw_research_areas = form.cleaned_data['interests']
-                rawDate = date.today()
-                form_date = rawDate.strftime("%Y-%m-%d")
-                raw_research_areas = raw_research_areas.replace("'", '"')
-                research_areas = "{" + raw_research_areas + "}"
+                # cwid = form.cleaned_data['cwid']
+                # preferred_name = form.cleaned_data['preferredName']
+                # email = form.cleaned_data['email']
+                # major = form.cleaned_data['primaryMajor']
+                # minor = form.cleaned_data['minor']
+                # notes_for_mentor = form.cleaned_data['about']
+                # raw_research_areas = form.cleaned_data['interests']
+                # rawDate = date.today()
+                # form_date = rawDate.strftime("%Y-%m-%d")
+                # raw_research_areas = raw_research_areas.replace("'", '"')
+                # research_areas = "{" + raw_research_areas + "}"
 
-                # data = json.loads(request.body)
-                # cwid = data.get("cwid")
-                # preferred_name = data.get("preferredName")
-                # email = data.get("email")
-                # major = data.get("primaryMajor")
-                # minor = data.get("minor")
-                # notes_for_mentor = data.get("about")
-                # research_areas = data.get("interests")
-                # form_date = date.today()
+        with connection.cursor() as findStudentCursor:
+            findStudentCursor.execute("""
+                SELECT st.id 
+                FROM students st
+                WHERE st.email = %s
+            """, [email])
+            student_id = findStudentCursor.fetchone()[0]
 
-                with connection.cursor() as findStudentCursor:
-                    findStudentCursor.execute("""
-                        SELECT st.id 
-                        FROM students st
-                        WHERE st.email = %s
-                    """, [email])
-                    student_id = findStudentCursor.fetchone()[0]
-
-                with connection.cursor() as findMentorshipCursor:
-                    findMentorshipCursor.execute("""
-                        SELECT ms.id 
-                        FROM mentorships ms
-                        WHERE ms.student_id = %s
-                    """, [student_id])
-                    mentorship_id = findMentorshipCursor.fetchone()[0]
+        with connection.cursor() as findMentorshipCursor:
+            findMentorshipCursor.execute("""
+                SELECT ms.id 
+                FROM mentorships ms
+                WHERE ms.student_id = %s
+            """, [student_id])
+            mentorship_id = findMentorshipCursor.fetchone()[0]
                 
-                # ... save to database or perform other actions
-                with connection.cursor() as cursor:
-                    cursor.execute("""
-                        INSERT INTO interest_form (mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas)
-                        VALUES ('%s', %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
-                    """, [mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas])
-                    form_id = cursor.fetchone()[0]
-                #return HttpResponse("Data submitted successfully!")
-                return redirect('http://localhost:3000')
-            else:
-                # Handle form errors
-                return HttpResponse("Form is invalid.")
-        else:
-          return HttpResponse("Method not allowed")
+        # ... save to database or perform other actions
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                INSERT INTO interest_form (mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas)
+                VALUES ('%s', %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
+            """, [mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas])
+            form_id = cursor.fetchone()[0]
+        #return HttpResponse("Data submitted successfully!")
+        # return redirect('http://localhost:3000')
+        return JsonResponse({"message": "Meeting added successfully", "form_id": form_id})
+            # else:
+            #     # Handle form errors
+            #     return HttpResponse("Form is invalid.")
+        # else:
+        #   return HttpResponse("Method not allowed")
         
 @method_decorator(csrf_exempt, name='dispatch')
 class AddMeetingView(APIView):

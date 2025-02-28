@@ -2,8 +2,9 @@
     <div class="container px-4 px-lg-5">
         <h2 class="text-center mt-0">Information Form</h2>
         <hr class="divider" />
-        <!-- <form action="/submit-info" method="POST"> -->
-        <form action="http://localhost:8000/api/interest_form/add_interest_form/" method="POST">
+        <!-- <form id="info-form" action="/submit-info" method="POST"> -->
+        <form id="info-form">
+        <!-- <form action="http://localhost:8000/api/interest_form/add_interest_form/" method="POST"> -->
             <div class="form-group">
                 <label for="cwid">CWID</label>
                 <input type="text" id="cwid" name="cwid" class="form-control" required>
@@ -11,31 +12,31 @@
             
             <div class="form-group">
                 <label for="preferredName">Preferred Name</label>
-                <input type="text" id="preferredName" name="preferredName" class="form-control">
+                <input type="text" id="preferredName" name="preferredName" class="form-control" required>
             </div>
             
-            <!-- <div class="form-group">
-                <label for="email">University Email</label>
-                <input type="email" id="email" name="email" class="form-control" required>
-            </div> -->
-
             <div class="form-group">
                 <label for="email">University Email</label>
-                <input type="text" id="email" name="email" class="form-control" required>
+                <input type="email" id="email" name="email" class="form-control" required>
             </div>
-            
+
             <!-- <div class="form-group">
+                <label for="email">University Email</label>
+                <input type="text" id="email" name="email" class="form-control" required>
+            </div> -->
+            
+            <div class="form-group">
                 <label for="primaryMajor">Primary Major</label>
-                <select id="primaryMajor" name="primaryMajor" class="form-control">
+                <select id="primaryMajor" name="primaryMajor" class="form-control" required>
                     <option value="computer-science">Computer Science</option>
                     <option value="cybersecurity">Cybersecurity</option>
                 </select>
-            </div> -->
+            </div>
 
-            <div class="form-group">
+            <!-- <div class="form-group">
                 <label for="primaryMajor">Primary Major</label>
                 <input type="text" id="primaryMajor" name="primaryMajor" class="form-control">
-            </div>
+            </div> -->
             
             <div class="form-group">
                 <label for="minor">Minor</label>
@@ -44,12 +45,12 @@
             
             <div class="form-group">
                 <label for="about">What do you want me to know about you?</label>
-                <textarea id="about" name="about" class="form-control"></textarea>
+                <textarea id="about" name="about" class="form-control" required></textarea>
             </div>
             
             <div class="form-group">
                 <label for="interests">What information are you interested in?</label>
-                <select id="interests" name="interests" class="form-control" multiple>
+                <select id="interests" name="interests" class="form-control" multiple required>
                     <option value="" disabled selected>Select topics of interest</option>
                     <option value="career-opportunities">Career Opportunities</option>
                     <option value="internships">Internships</option>
@@ -72,3 +73,4 @@
         </form>
     </div>
 </body>
+
