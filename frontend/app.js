@@ -23,6 +23,47 @@ app.use(helmet());
 app.use(helmet.frameguard({ action: 'deny' }));
 app.use(helmet.xssFilter());
 
+app.use(
+  helmet({
+    contentSecurityPolicy: {
+      directives: {
+        defaultSrc: ["'self'"],  // Default: Only allow same-origin requests
+        scriptSrc: [
+          "'self'", 
+          "'unsafe-inline'",  // Allow inline scripts
+          "'unsafe-eval'",  // Allow eval (needed for some libraries)
+          "https://cdn.jsdelivr.net", // Allow Bootstrap, jQuery, etc.
+          "https://cdnjs.cloudflare.com", // Allow external CDNs
+          "https://apis.google.com", // Example: Google APIs
+          "https://cdn.startbootstrap.com/",
+        ],
+        styleSrc: [
+          "'self'", 
+          "'unsafe-inline'", // Allow inline styles
+          "https://cdn.jsdelivr.net", 
+          "https://cdnjs.cloudflare.com",
+          "https://fonts.googleapis.com", // Allow Google Fonts
+        ],
+        imgSrc: ["'self'", "data:", "*"], // Allow all images & base64 images
+        connectSrc: [
+          "'self'", 
+          "*", // Allow all API requests (e.g., Microsoft login, OAuth)
+        ],
+        fontSrc: [
+          "'self'", 
+          "https://fonts.gstatic.com", // Allow Google Fonts
+          "https://cdn.jsdelivr.net", 
+          "data:",
+        ],
+        frameSrc: ["'self'", "*"], // Allow iframes (needed for OAuth)
+        objectSrc: ["'none'"], // Blocks Flash/ActiveX (increase security)
+      },
+    },
+  })
+);
+
+
+
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
