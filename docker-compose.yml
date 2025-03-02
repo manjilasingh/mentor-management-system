@@ -24,10 +24,10 @@ services:
     build: ./backend
     command:
     environment:
-      - DB_NAME=mydb
-      - DB_USER=myuser
-      - DB_PASSWORD=mypassword
-      - DB_HOST=db
+      - DB_NAME=postgres-db-01
+      - DB_USER=manjila
+      - DB_PASSWORD=adminpassword
+      - DB_HOST=34.31.243.133
       - DB_PORT=5432
     depends_on:
       db:
