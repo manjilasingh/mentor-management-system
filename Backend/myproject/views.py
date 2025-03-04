@@ -116,7 +116,13 @@ class AddInterestFormView(APIView):
                 FROM students st
                 WHERE st.email = %s
             """, [email])
-            student_id = findStudentCursor.fetchone()[0]
+            student = findStudentCursor.fetchone()
+            if student is None:
+                return JsonResponse({"error":"student is not in database"}, status=400)
+            # student_id = findStudentCursor.fetchone()[0]
+            student_id = student[0]
+            # if student_id is None:
+            #     return JsonResponse({"error":"student is not in database"}, status=400)
 
         with connection.cursor() as findMentorshipCursor:
             findMentorshipCursor.execute("""
@@ -124,7 +130,13 @@ class AddInterestFormView(APIView):
                 FROM mentorships ms
                 WHERE ms.student_id = %s
             """, [student_id])
-            mentorship_id = findMentorshipCursor.fetchone()[0]
+            mentorship = findMentorshipCursor.fetchone()
+            if mentorship is None:
+                return JsonResponse({"error":"student does not have an assigned mentor"}, status=400)
+            mentorship_id = mentorship[0]
+            # mentorship_id = findMentorshipCursor.fetchone()[0]
+            # if mentorship_id is None:
+            #     return JsonResponse({"error":"student does not have an assigned mentor"}, status=400)
                 
         # ... save to database or perform other actions
         with connection.cursor() as cursor:
