@@ -64,6 +64,7 @@ class Interest_Form(models.Model):
     minor = models.CharField(max_length=1000)
     notes_for_mentor = models.TextField()
     research_areas = ArrayField(models.CharField(max_length=1000))
+    mentor_mtg_notes = models.TextField()
 
     class Meta:
         db_table = 'interest_form'

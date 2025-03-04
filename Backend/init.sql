@@ -40,7 +40,8 @@ CREATE TABLE interest_form (
     major VARCHAR(1000),
     minor VARCHAR(1000),
     notes_for_mentor TEXT,
-    research_areas TEXT[]
+    research_areas TEXT[],
+    mentor_mtg_notes TEXT
 );
 
 INSERT INTO students (id, name, email, cwid) VALUES
@@ -77,12 +78,12 @@ INSERT INTO meeting (id, mentorship_id, meeting_date, notes) VALUES
 (4, 4, '2025-01-04', 'Explored extracurricular activities.'),
 (5, 5, '2025-01-05', 'Provided guidance on time management.');
 
-INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas) VALUES
-(1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
-(2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}'),
-(3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}'),
-(4, 4, '2025-01-03', '12332211', 'Diana', 'dprince@crimson.ua.edu', 'Computer Science', 'Mathematics','I want to find extracurricular activities.', '{"Computer Security", "Computer Theory", "Software Engineering"}'),
-(5, 5, '2025-01-04', '1224376', 'Edward', 'eelricn@crimson.ua.edu', 'Computer Science', 'Spanish','I am struggling to get my assignments done on time.', '{"Human-Centered Computing"}');
+INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas, mentor_mtg_notes) VALUES
+(1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}',''),
+(2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}',''),
+(3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}',''),
+(4, 4, '2025-01-03', '12332211', 'Diana', 'dprince@crimson.ua.edu', 'Computer Science', 'Mathematics','I want to find extracurricular activities.', '{"Computer Security", "Computer Theory", "Software Engineering"}',''),
+(5, 5, '2025-01-04', '1224376', 'Edward', 'eelricn@crimson.ua.edu', 'Computer Science', 'Spanish','I am struggling to get my assignments done on time.', '{"Human-Centered Computing"}','');
 
 --manual insertion in a sql init file like this one DOES NOT UPDATE TABLE COUNTERS!!! This must be done MANUALLY, like in this next line
 SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));

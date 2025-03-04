@@ -24,6 +24,9 @@ router.use('/welcome', welcomeRoute);
 const submitInfoRoute = require('./submit-info');
 router.use('/submit-info', submitInfoRoute);
 
+const infoFormRoute = require('./info-form');
+router.use('/info-form', infoFormRoute);
+
 
 // Error handling middleware
 router.use((err, req, res, next) => {
