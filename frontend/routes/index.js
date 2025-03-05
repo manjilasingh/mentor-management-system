@@ -4,8 +4,8 @@ const fetch = require('node-fetch');
 
 /* GET home page. */
 router.get('/', function(req, res, next) {
-  // Redirect root to student dashboard for now
-  res.redirect('/student');
+  // Redirect root to student getting-started page
+  res.redirect('/student/getting-started');
 });
 
 // Create a student router for all student-related routes
@@ -30,9 +30,9 @@ studentRouter.use('/submit-info', submitInfoRoute);
 const infoFormRoute = require('./info-form');
 studentRouter.use('/info-form', infoFormRoute);
 
-// Student dashboard (root of student routes)
+// Student dashboard (root of student routes) - redirect to getting-started
 studentRouter.get('/', function(req, res, next) {
-  res.render('index', { title: 'Student Dashboard' });
+  res.redirect('/student/getting-started');
 });
 
 studentRouter.get('/log-meeting', function(req, res, next) {

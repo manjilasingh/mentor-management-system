@@ -160,7 +160,11 @@ const checkUserRole = async (req, res, next) => {
     else if (data.role === 'student') {
       // Check if they're already on a student route to avoid redirect loops
       if (!req.originalUrl.startsWith('/student')) {
-        return res.redirect('/student');
+        return res.redirect('/student/getting-started');
+      }
+      // If they're at the root student path, redirect to getting-started
+      else if (req.originalUrl === '/student') {
+        return res.redirect('/student/getting-started');
       }
     }
     

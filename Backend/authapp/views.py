@@ -77,7 +77,7 @@ def microsoft_callback(request):
             
             if student:
                 # Redirect students to the student dashboard
-                return redirect('http://localhost:3000/student')
+                return redirect('http://localhost:3000/student/getting-started')
             
             # Check if the email is in the mentors table
             cursor.execute("SELECT id FROM mentors WHERE email = %s", [email])
