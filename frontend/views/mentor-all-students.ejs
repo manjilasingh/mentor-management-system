@@ -29,6 +29,62 @@
         </div>
     </div>
 
+    <!-- Student Details Modal -->
+    <div class="modal fade" id="studentDetailsModal" tabindex="-1" aria-labelledby="studentDetailsModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="studentDetailsModalLabel">Student Details</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <!-- Loading spinner for modal -->
+                    <div id="modal-loading" class="text-center py-4">
+                        <div class="spinner-border text-primary" role="status">
+                            <span class="visually-hidden">Loading...</span>
+                        </div>
+                        <p class="mt-2">Loading student details...</p>
+                    </div>
+                    
+                    <!-- Student details content -->
+                    <div id="student-details-content" style="display: none;">
+                        <div class="row mb-3">
+                            <div class="col-md-6">
+                                <p><strong>Preferred Name:</strong> <span id="student-preferred-name"></span></p>
+                                <p><strong>Email:</strong> <span id="student-email"></span></p>
+                                <p><strong>Form Date:</strong> <span id="student-form-date"></span></p>
+                            </div>
+                            <div class="col-md-6">
+                                <p><strong>Major:</strong> <span id="student-major"></span></p>
+                                <p><strong>Minor:</strong> <span id="student-minor"></span></p>
+                            </div>
+                        </div>
+                        <div class="row mb-3">
+                            <div class="col-12">
+                                <h6>Research Areas</h6>
+                                <p id="student-research-areas"></p>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-12">
+                                <h6>Notes for Mentor</h6>
+                                <p id="student-notes"></p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Error message -->
+                    <div id="modal-error" class="alert alert-danger" style="display: none;">
+                        <p class="mb-0">Failed to load student details. The student may not have submitted an interest form yet.</p>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Store all students and their mentor info globally for filtering
         let allStudentsWithMentors = [];
@@ -58,6 +114,20 @@
             } catch (error) {
                 console.error(`Error fetching mentor for student ${studentId}:`, error);
                 return null;
+            }
+        }
+
+        // Function to fetch a student's interest form
+        async function fetchStudentInterestForm(studentId) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch interest form');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching interest form for student ${studentId}:`, error);
+                throw error;
             }
         }
 
@@ -107,7 +177,7 @@
                 studentCard.className = 'col-md-6 col-lg-4 mb-4 student-card';
                 studentCard.dataset.studentId = student.id;
                 studentCard.innerHTML = `
-                    <div class="card h-100 shadow-sm">
+                    <div class="card h-100 shadow-sm cursor-pointer">
                         <div class="card-body">
                             <h5 class="card-title">${student.Name || 'Unknown'}</h5>
                             <p class="card-text">
@@ -122,7 +192,82 @@
                     </div>
                 `;
                 
+                // Add click event to show modal
+                studentCard.addEventListener('click', function() {
+                    showStudentDetailsModal(student.id);
+                });
+                
                 container.appendChild(studentCard);
+            }
+        }
+
+        // Function to show student details modal
+        async function showStudentDetailsModal(studentId) {
+            // Get modal elements
+            const modal = new bootstrap.Modal(document.getElementById('studentDetailsModal'));
+            const modalTitle = document.getElementById('studentDetailsModalLabel');
+            const loadingElement = document.getElementById('modal-loading');
+            const contentElement = document.getElementById('student-details-content');
+            const errorElement = document.getElementById('modal-error');
+            
+            // Reset modal state
+            loadingElement.style.display = 'block';
+            contentElement.style.display = 'none';
+            errorElement.style.display = 'none';
+            
+            // Find student in our array
+            const student = allStudentsWithMentors.find(s => s.id === studentId);
+            if (student) {
+                modalTitle.textContent = `${student.Name || 'Student'} Details`;
+            } else {
+                modalTitle.textContent = 'Student Details';
+            }
+            
+            // Show modal
+            modal.show();
+            
+            try {
+                // Fetch student interest form
+                const interestForm = await fetchStudentInterestForm(studentId);
+                
+                // Hide loading, show content
+                loadingElement.style.display = 'none';
+                contentElement.style.display = 'block';
+                
+                // Populate modal with data
+                document.getElementById('student-preferred-name').textContent = interestForm.preferred_name || 'N/A';
+                document.getElementById('student-email').textContent = interestForm.email || 'N/A';
+                document.getElementById('student-form-date').textContent = interestForm.form_date || 'N/A';
+                document.getElementById('student-major').textContent = interestForm.major || 'N/A';
+                document.getElementById('student-minor').textContent = interestForm.minor || 'N/A';
+                
+                // Format research areas (assuming it's a JSON string)
+                let researchAreas = 'N/A';
+                if (interestForm.research_areas) {
+                    try {
+                        // Try to parse as JSON if it's a string
+                        if (typeof interestForm.research_areas === 'string') {
+                            const areas = JSON.parse(interestForm.research_areas);
+                            researchAreas = Object.values(areas).join(', ');
+                        } else {
+                            // If it's already an object
+                            researchAreas = Object.values(interestForm.research_areas).join(', ');
+                        }
+                    } catch (e) {
+                        // If parsing fails, just display as is
+                        researchAreas = interestForm.research_areas;
+                    }
+                }
+                document.getElementById('student-research-areas').textContent = researchAreas;
+                
+                // Notes for mentor
+                document.getElementById('student-notes').textContent = interestForm.notes_for_mentor || 'N/A';
+                
+            } catch (error) {
+                // Hide loading, show error
+                loadingElement.style.display = 'none';
+                errorElement.style.display = 'block';
+                console.error('Error loading student details:', error);
             }
         }
 
@@ -196,6 +341,20 @@
                 searchInput.value = '';
                 filterStudents('');
             });
+            
+            // Add cursor pointer style for student cards
+            document.head.insertAdjacentHTML('beforeend', `
+                <style>
+                    .cursor-pointer {
+                        cursor: pointer;
+                    }
+                    .cursor-pointer:hover {
+                        box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+                        transform: translateY(-2px);
+                        transition: all 0.2s ease-in-out;
+                    }
+                </style>
+            `);
         });
     </script>
 </body> 
