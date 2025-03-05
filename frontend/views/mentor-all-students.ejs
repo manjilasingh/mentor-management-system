@@ -4,63 +4,41 @@
         <hr class="divider" />
         <p class="text-center text-muted">View all students in the system and their assigned mentors.</p>
 
-        <!-- Search and filter controls -->
+        <!-- Search field -->
         <div class="row mb-4">
-            <div class="col-md-6 mb-3 mb-md-0">
+            <div class="col-md-8 mx-auto">
                 <div class="input-group">
-                    <input type="text" id="student-search" class="form-control" placeholder="Search by name or email...">
-                    <button class="btn btn-primary" type="button" id="search-button">
-                        <i class="bi bi-search"></i> Search
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, or mentor...">
+                    <button class="btn btn-outline-secondary" type="button" id="clear-search">
+                        <i class="bi bi-x-lg"></i>
                     </button>
                 </div>
             </div>
-            <div class="col-md-6">
-                <div class="d-flex justify-content-md-end">
-                    <select class="form-select w-auto" id="filter-mentor">
-                        <option value="all">All Students</option>
-                        <option value="assigned">With Assigned Mentor</option>
-                        <option value="unassigned">Without Mentor</option>
-                        <option value="my-students">My Students</option>
-                    </select>
-                </div>
-            </div>
         </div>
 
-        <!-- Students list container -->
-        <div id="student-list" class="row g-4">
-            <p class="text-center">Loading students...</p>
-        </div>
-    </div>
-
-    <!-- Interest Form Modal -->
-    <div class="modal fade" id="interestFormModal" tabindex="-1" aria-labelledby="interestFormModalLabel" aria-hidden="true">
-        <div class="modal-dialog modal-lg">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="interestFormModalLabel">Student Interest Form</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        <!-- Student cards container -->
+        <div id="student-cards-container" class="row g-4">
+            <!-- Loading indicator -->
+            <div class="col-12 text-center">
+                <div class="spinner-border text-primary" role="status">
+                    <span class="visually-hidden">Loading...</span>
                 </div>
-                <div class="modal-body" id="interestFormContent">
-                    <div class="text-center">
-                        <div class="spinner-border text-primary" role="status">
-                            <span class="visually-hidden">Loading...</span>
-                        </div>
-                        <p class="mt-2">Loading interest form...</p>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                </div>
+                <p class="mt-2">Loading students...</p>
             </div>
         </div>
     </div>
 
     <script>
+        // Store all students and their mentor info globally for filtering
+        let allStudentsWithMentors = [];
+
+        // Function to fetch all students
         async function fetchStudents() {
             try {
                 const response = await fetch('http://localhost:8000/api/students/');
                 if (!response.ok) {
-                    throw new Error('Failed to fetch students.');
+                    throw new Error('Failed to fetch students');
                 }
                 return await response.json();
             } catch (error) {
@@ -69,229 +47,155 @@
             }
         }
 
-        async function fetchInterestForm(studentId) {
+        // Function to fetch a student's mentor
+        async function fetchStudentMentor(studentId) {
             try {
-                const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+                const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
                 if (!response.ok) {
-                    throw new Error('Failed to fetch interest form.');
+                    return null;
                 }
                 return await response.json();
             } catch (error) {
-                console.error('Error fetching interest form:', error);
-                return { error: 'Failed to load interest form.' };
+                console.error(`Error fetching mentor for student ${studentId}:`, error);
+                return null;
             }
         }
 
-        function displayInterestForm(form) {
-            const contentDiv = document.getElementById('interestFormContent');
+        // Function to display student cards
+        async function displayStudentCards(students) {
+            const container = document.getElementById('student-cards-container');
             
-            if (form.error) {
-                contentDiv.innerHTML = `
-                    <div class="alert alert-warning">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                        ${form.error}
+            // Clear loading indicator
+            container.innerHTML = '';
+            
+            if (!students || students.length === 0) {
+                container.innerHTML = `
+                    <div class="col-12">
+                        <div class="alert alert-info">
+                            <p class="mb-0 text-center">No students found.</p>
+                        </div>
                     </div>
                 `;
                 return;
             }
-            
-            const formDate = new Date(form.form_date).toLocaleDateString();
-            
-            contentDiv.innerHTML = `
-                <div class="card mb-4">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Student Information</h5>
-                    </div>
-                    <div class="card-body">
-                        <div class="row mb-3">
-                            <div class="col-md-6">
-                                <p><strong>Name:</strong> ${form.preferred_name}</p>
-                                <p><strong>Email:</strong> ${form.email}</p>
-                                <p><strong>CWID:</strong> ${form.cwid}</p>
-                            </div>
-                            <div class="col-md-6">
-                                <p><strong>Major:</strong> ${form.major || 'Not specified'}</p>
-                                <p><strong>Minor:</strong> ${form.minor || 'Not specified'}</p>
-                                <p><strong>Form Date:</strong> ${formDate}</p>
-                            </div>
+
+            // Process each student
+            allStudentsWithMentors = [];
+            for (const student of students) {
+                // Fetch mentor information for this student
+                let mentorInfo = await fetchStudentMentor(student.id);
+                let mentorDisplay = 'No mentor assigned';
+                let mentorClass = 'text-warning';
+                let mentorName = '';
+                
+                if (mentorInfo && !mentorInfo.error) {
+                    mentorName = mentorInfo.name;
+                    mentorDisplay = `Mentor: ${mentorName}`;
+                    mentorClass = 'text-success';
+                }
+
+                // Store student with mentor info for filtering
+                allStudentsWithMentors.push({
+                    ...student,
+                    mentorName,
+                    mentorDisplay,
+                    mentorClass
+                });
+
+                // Create student card
+                const studentCard = document.createElement('div');
+                studentCard.className = 'col-md-6 col-lg-4 mb-4 student-card';
+                studentCard.dataset.studentId = student.id;
+                studentCard.innerHTML = `
+                    <div class="card h-100 shadow-sm">
+                        <div class="card-body">
+                            <h5 class="card-title">${student.Name || 'Unknown'}</h5>
+                            <p class="card-text">
+                                <i class="bi bi-envelope me-2"></i>
+                                <a href="mailto:${student.email}" class="text-decoration-none">${student.email}</a>
+                            </p>
+                            <p class="card-text ${mentorClass}">
+                                <i class="bi bi-person-badge me-2"></i>
+                                ${mentorDisplay}
+                            </p>
                         </div>
                     </div>
-                </div>
+                `;
                 
-                <div class="card mb-4">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Research Interests</h5>
-                    </div>
-                    <div class="card-body">
-                        <p>${form.research_areas || 'No research interests specified.'}</p>
-                    </div>
-                </div>
-                
-                <div class="card">
-                    <div class="card-header bg-primary text-white">
-                        <h5 class="mb-0">Notes for Mentor</h5>
-                    </div>
-                    <div class="card-body">
-                        <p>${form.notes_for_mentor || 'No notes provided.'}</p>
-                    </div>
-                </div>
-            `;
+                container.appendChild(studentCard);
+            }
         }
 
-        function displayStudents(students) {
-            const studentListDiv = document.getElementById('student-list');
+        // Function to filter students based on search input
+        function filterStudents(searchTerm) {
+            searchTerm = searchTerm.toLowerCase().trim();
             
-            if (students && students.length > 0) {
-                studentListDiv.innerHTML = '';
-                
-                students.forEach(student => {
-                    // Determine mentor status
-                    const hasMentor = student.mentor_email && student.mentor_email.trim() !== '';
-                    const mentorStatusClass = hasMentor ? 'text-success' : 'text-warning';
-                    const mentorStatusIcon = hasMentor ? 'bi-check-circle-fill' : 'bi-exclamation-circle-fill';
-                    const mentorStatusText = hasMentor ? `Mentor: ${student.mentor_name || student.mentor_email}` : 'No mentor assigned';
-                    
-                    const studentCard = `
-                        <div class="col-md-6 col-lg-4 student-card">
-                            <div class="card h-100 shadow-sm hover-shadow-lg transition-all" data-student-id="${student.cwid}" style="cursor: pointer;">
-                                <div class="card-body">
-                                    <h3 class="card-title h4 mb-2">${student.name}</h3>
-                                    <p class="text-primary fw-bold mb-3">Student</p>
-                                    <div class="d-flex flex-column gap-2 text-muted small">
-                                        <div><i class="bi bi-envelope me-2"></i><a href="mailto:${student.email}" class="text-primary text-decoration-none">${student.email}</a></div>
-                                        <div><i class="bi bi-person-badge me-2"></i>CWID: ${student.cwid}</div>
-                                        <div class="${mentorStatusClass}"><i class="bi ${mentorStatusIcon} me-2"></i>${mentorStatusText}</div>
-                                        <div class="mt-3">
-                                            ${!hasMentor ? `<button class="btn btn-sm btn-primary assign-mentor-btn" data-student-id="${student.cwid}">Assign Me as Mentor</button>` : ''}
-                                            <button class="btn btn-sm btn-outline-primary view-form-btn" data-student-id="${student.cwid}">View Interest Form</button>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    `;
-                    
-                    studentListDiv.insertAdjacentHTML('beforeend', studentCard);
+            // If search is empty, show all students
+            if (!searchTerm) {
+                document.querySelectorAll('.student-card').forEach(card => {
+                    card.style.display = 'block';
                 });
-                
-                // Add event listeners to cards and buttons
-                document.querySelectorAll('.student-card .card').forEach(card => {
-                    card.addEventListener('click', function(e) {
-                        // Don't trigger if clicking on a button or link
-                        if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || 
-                            e.target.closest('button') || e.target.closest('a')) {
-                            return;
-                        }
-                        
-                        const studentId = this.getAttribute('data-student-id');
-                        showInterestForm(studentId);
-                    });
-                });
-                
-                document.querySelectorAll('.view-form-btn').forEach(button => {
-                    button.addEventListener('click', function(e) {
-                        e.stopPropagation(); // Prevent card click
-                        const studentId = this.getAttribute('data-student-id');
-                        showInterestForm(studentId);
-                    });
-                });
-                
-                document.querySelectorAll('.assign-mentor-btn').forEach(button => {
-                    button.addEventListener('click', function(e) {
-                        e.stopPropagation(); // Prevent card click
-                        const studentId = this.getAttribute('data-student-id');
-                        assignMentor(studentId);
-                    });
-                });
-            } else {
-                studentListDiv.innerHTML = '<p class="text-center">No students found.</p>';
-            }
-        }
-        
-        async function showInterestForm(studentId) {
-            // Show modal
-            const modal = new bootstrap.Modal(document.getElementById('interestFormModal'));
-            modal.show();
-            
-            // Reset content to loading state
-            document.getElementById('interestFormContent').innerHTML = `
-                <div class="text-center">
-                    <div class="spinner-border text-primary" role="status">
-                        <span class="visually-hidden">Loading...</span>
-                    </div>
-                    <p class="mt-2">Loading interest form...</p>
-                </div>
-            `;
-            
-            // Fetch and display the interest form
-            const form = await fetchInterestForm(studentId);
-            displayInterestForm(form);
-        }
-        
-        async function assignMentor(studentId) {
-            // This is a placeholder function - in a real implementation, you would have an API endpoint
-            // to assign a mentor to a student
-            alert(`Assign mentor to student with ID: ${studentId} - This functionality will be implemented in the future.`);
-        }
-        
-        // Search and filter functionality
-        function setupSearchAndFilter(students) {
-            const searchInput = document.getElementById('student-search');
-            const searchButton = document.getElementById('search-button');
-            const filterSelect = document.getElementById('filter-mentor');
-            
-            function applySearchAndFilter() {
-                const searchTerm = searchInput.value.toLowerCase();
-                const filterValue = filterSelect.value;
-                
-                let filteredStudents = students;
-                
-                // Apply search
-                if (searchTerm) {
-                    filteredStudents = filteredStudents.filter(student => 
-                        student.name.toLowerCase().includes(searchTerm) || 
-                        student.email.toLowerCase().includes(searchTerm)
-                    );
-                }
-                
-                // Apply filter
-                if (filterValue === 'assigned') {
-                    filteredStudents = filteredStudents.filter(student => 
-                        student.mentor_email && student.mentor_email.trim() !== ''
-                    );
-                } else if (filterValue === 'unassigned') {
-                    filteredStudents = filteredStudents.filter(student => 
-                        !student.mentor_email || student.mentor_email.trim() === ''
-                    );
-                } else if (filterValue === 'my-students') {
-                    // This would require knowing the current mentor's email
-                    // For now, we'll just show a message
-                    filteredStudents = [];
-                    document.getElementById('student-list').innerHTML = 
-                        '<p class="text-center">This filter will show your assigned students in the future implementation.</p>';
-                    return;
-                }
-                
-                displayStudents(filteredStudents);
+                return;
             }
             
-            searchButton.addEventListener('click', applySearchAndFilter);
-            searchInput.addEventListener('keyup', function(event) {
-                if (event.key === 'Enter') {
-                    applySearchAndFilter();
+            // Filter students based on search term
+            allStudentsWithMentors.forEach(student => {
+                const card = document.querySelector(`.student-card[data-student-id="${student.id}"]`);
+                if (!card) return;
+                
+                const nameMatch = (student.Name || '').toLowerCase().includes(searchTerm);
+                const emailMatch = (student.email || '').toLowerCase().includes(searchTerm);
+                const mentorMatch = (student.mentorName || '').toLowerCase().includes(searchTerm);
+                
+                if (nameMatch || emailMatch || mentorMatch) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
                 }
             });
-            filterSelect.addEventListener('change', applySearchAndFilter);
+            
+            // Check if any cards are visible
+            const visibleCards = document.querySelectorAll('.student-card[style="display: block"]');
+            const noResultsMessage = document.getElementById('no-results-message');
+            
+            if (visibleCards.length === 0) {
+                // No results found
+                if (!noResultsMessage) {
+                    const container = document.getElementById('student-cards-container');
+                    const message = document.createElement('div');
+                    message.id = 'no-results-message';
+                    message.className = 'col-12';
+                    message.innerHTML = `
+                        <div class="alert alert-info">
+                            <p class="mb-0 text-center">No students found matching "${searchTerm}"</p>
+                        </div>
+                    `;
+                    container.appendChild(message);
+                }
+            } else if (noResultsMessage) {
+                // Remove no results message if it exists
+                noResultsMessage.remove();
+            }
         }
-        
+
         // Initialize the page
-        async function initPage() {
+        document.addEventListener('DOMContentLoaded', async function() {
+            console.log('All Students page loaded - fetching students');
             const students = await fetchStudents();
-            displayStudents(students);
-            setupSearchAndFilter(students);
-        }
-        
-        // Call the initialization function
-        initPage();
+            await displayStudentCards(students);
+            
+            // Set up search functionality
+            const searchInput = document.getElementById('student-search');
+            const clearButton = document.getElementById('clear-search');
+            
+            searchInput.addEventListener('input', function() {
+                filterStudents(this.value);
+            });
+            
+            clearButton.addEventListener('click', function() {
+                searchInput.value = '';
+                filterStudents('');
+            });
+        });
     </script>
 </body> 
