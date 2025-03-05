@@ -24,19 +24,9 @@ studentRouter.use('/meet-my-mentor', meetMyMentorRoute);
 const welcomeRoute = require('./welcome');
 studentRouter.use('/welcome', welcomeRoute);
 
-const submitInfoRoute = require('./submit-info');
-studentRouter.use('/submit-info', submitInfoRoute);
-
-const infoFormRoute = require('./info-form');
-studentRouter.use('/info-form', infoFormRoute);
-
 // Student dashboard (root of student routes) - redirect to getting-started
 studentRouter.get('/', function(req, res, next) {
   res.redirect('/student/getting-started');
-});
-
-studentRouter.get('/log-meeting', function(req, res, next) {
-  res.render('log-meeting'); 
 });
 
 // Placeholder route for schedule-meeting
@@ -72,14 +62,6 @@ mentorRouter.get('/meet-my-mentor', function(req, res, next) {
 
 mentorRouter.get('/welcome', function(req, res, next) {
   res.render('welcome', { title: 'Welcome', layout: 'layouts/mentor' });
-});
-
-mentorRouter.get('/submit-info', function(req, res, next) {
-  res.render('submit-info', { title: 'Submit Info', layout: 'layouts/mentor' });
-});
-
-mentorRouter.get('/info-form', function(req, res, next) {
-  res.render('info-form', { title: 'Info Form', layout: 'layouts/mentor' });
 });
 
 // Mentor dashboard (root of mentor routes) - use custom mentor index view

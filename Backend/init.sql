@@ -23,13 +23,6 @@ CREATE TABLE mentorships (
     faculty_id INT REFERENCES mentors(id)
 );
 
-CREATE TABLE meeting (
-    id SERIAL PRIMARY KEY,
-    mentorship_id INT REFERENCES mentorships(id),
-    meeting_date DATE,
-    notes TEXT
-);
-
 CREATE TABLE interest_form (
     id SERIAL PRIMARY KEY,
     mentorship_id INT REFERENCES mentorships(id),
@@ -70,13 +63,6 @@ INSERT INTO mentorships (id, student_id, faculty_id) VALUES
 (4, 4, 4),
 (5, 5, 5);
 
-INSERT INTO meeting (id, mentorship_id, meeting_date, notes) VALUES
-(1, 1, '2025-01-01', 'Discussed career goals and academic progress.'),
-(2, 2, '2025-01-02', 'Reviewed coursework and assignments.'),
-(3, 3, '2025-01-03', 'Talked about research opportunities.'),
-(4, 4, '2025-01-04', 'Explored extracurricular activities.'),
-(5, 5, '2025-01-05', 'Provided guidance on time management.');
-
 INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas) VALUES
 (1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
 (2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}'),
@@ -88,5 +74,4 @@ INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, e
 SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));
 SELECT setval('mentors_id_seq', (SELECT MAX(id) FROM mentors));
 SELECT setval('mentorships_id_seq', (SELECT MAX(id) FROM mentorships));
-SELECT setval('meeting_id_seq', (SELECT MAX(id) FROM meeting));
 SELECT setval('interest_form_id_seq', (SELECT MAX(id) FROM interest_form));
