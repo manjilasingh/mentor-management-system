@@ -104,7 +104,7 @@ router.get('/unauthorized', function(req, res, next) {
 
 // Placeholder route for mentor dashboard (redirect to /mentor)
 router.get('/mentor-dashboard', function(req, res, next) {
-  res.redirect('/mentor');
+  res.redirect('/mentor/getting-started');
 });
 
 // Error handling middleware
