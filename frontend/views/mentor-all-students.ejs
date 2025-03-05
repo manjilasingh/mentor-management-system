@@ -67,7 +67,7 @@
                         </div>
                         <div class="row">
                             <div class="col-12">
-                                <h6>Notes for Mentor</h6>
+                                <h6>Mentor Notes</h6>
                                 <p id="student-notes"></p>
                             </div>
                         </div>
@@ -260,8 +260,8 @@
                 }
                 document.getElementById('student-research-areas').textContent = researchAreas;
                 
-                // Notes for mentor
-                document.getElementById('student-notes').textContent = interestForm.notes_for_mentor || 'N/A';
+                // Mentor Notes
+                document.getElementById('student-notes').textContent = interestForm.mentor_notes || 'N/A';
                 
             } catch (error) {
                 // Hide loading, show error

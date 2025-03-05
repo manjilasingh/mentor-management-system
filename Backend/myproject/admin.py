@@ -23,6 +23,6 @@ class MeetingAdmin(admin.ModelAdmin):
 
 @admin.register(Interest_Form)
 class Interest_FormAdmin(admin.ModelAdmin):
-    list_display = ('id', 'mentorship', 'form_date', 'cwid', 'preferred_name', 'email', 'major', 'minor', 'notes_for_mentor', 'research_areas')
+    list_display = ('id', 'mentorship', 'form_date', 'cwid', 'preferred_name', 'email', 'major', 'minor', 'mentor_notes', 'research_areas')
     list_filter = ('form_date',)
-    search_fields = ('cwid', 'preferred_name', 'email', 'major', 'minor', 'notes_for_mentor', 'research_areas')
+    search_fields = ('cwid', 'preferred_name', 'email', 'major', 'minor', 'mentor_notes', 'research_areas')

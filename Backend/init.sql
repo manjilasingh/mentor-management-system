@@ -39,7 +39,7 @@ CREATE TABLE interest_form (
     email VARCHAR(255),
     major VARCHAR(1000),
     minor VARCHAR(1000),
-    notes_for_mentor TEXT,
+    mentor_notes TEXT,
     research_areas TEXT[]
 );
 
@@ -77,7 +77,7 @@ INSERT INTO meeting (id, mentorship_id, meeting_date, notes) VALUES
 (4, 4, '2025-01-04', 'Explored extracurricular activities.'),
 (5, 5, '2025-01-05', 'Provided guidance on time management.');
 
-INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas) VALUES
+INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas) VALUES
 (1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
 (2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}'),
 (3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}'),

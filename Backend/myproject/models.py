@@ -62,7 +62,7 @@ class Interest_Form(models.Model):
     email = models.CharField(max_length=255)
     major = models.CharField(max_length=1000)
     minor = models.CharField(max_length=1000)
-    notes_for_mentor = models.TextField()
+    mentor_notes = models.TextField()
     research_areas = ArrayField(models.CharField(max_length=1000))
 
     class Meta:

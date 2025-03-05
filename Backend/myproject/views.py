@@ -77,7 +77,7 @@ class AddInterestFormView(APIView):
             email = data.get('email')
             major = data.get('primaryMajor')
             minor = data.get('minor')
-            notes_for_mentor = data.get('about')
+            mentor_notes = data.get('about')
             raw_research_areas = data.get('interests')
             rawDate = date.today()
             form_date = rawDate.strftime("%Y-%m-%d")
@@ -129,9 +129,9 @@ class AddInterestFormView(APIView):
         # ... save to database or perform other actions
         with connection.cursor() as cursor:
             cursor.execute("""
-                INSERT INTO interest_form (mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas)
+                INSERT INTO interest_form (mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas)
                 VALUES ('%s', %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
-            """, [mentorship_id, form_date, cwid, preferred_name, email, major, minor, notes_for_mentor, research_areas])
+            """, [mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas])
             form_id = cursor.fetchone()[0]
         #return HttpResponse("Data submitted successfully!")
         # return redirect('http://localhost:3000')
@@ -191,7 +191,7 @@ class StudentInterestFormView(APIView):
                 # Query to get the interest form for the given student ID
                 cursor.execute("""
                     SELECT if.id, if.form_date, if.cwid, if.preferred_name, if.email, 
-                           if.major, if.minor, if.notes_for_mentor, if.research_areas
+                           if.major, if.minor, if.mentor_notes, if.research_areas
                     FROM interest_form if
                     JOIN mentorships ms ON if.mentorship_id = ms.id
                     WHERE ms.student_id = %s
@@ -209,7 +209,7 @@ class StudentInterestFormView(APIView):
                     "email": form[4],
                     "major": form[5],
                     "minor": form[6],
-                    "notes_for_mentor": form[7],
+                    "mentor_notes": form[7],
                     "research_areas": form[8]
                 }
             else:
