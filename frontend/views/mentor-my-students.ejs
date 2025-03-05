@@ -1,4 +1,4 @@
-<body class="page-section" id="meet-my-mentor">
+<body class="page-section" id="mentor-directory">
   <div class="container px-4 px-lg-5">
     <h2 class="text-center mt-0">My Students</h2>
     <hr class="divider" />
@@ -6,26 +6,78 @@
       View and manage your assigned student mentees.
     </p>
 
-    <!-- Students list container -->
-    <div id="my-students" class="row g-4">
-      <p class="text-center">Loading your students...</p>
+    <!-- Search field -->
+    <div class="row mb-4">
+      <div class="col-md-8 mx-auto">
+        <div class="input-group">
+          <span class="input-group-text"><i class="bi bi-search"></i></span>
+          <input type="text" id="student-search" class="form-control" placeholder="Search by name or email...">
+          <button class="btn btn-outline-secondary" type="button" id="clear-search">
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Student cards container -->
+    <div id="student-cards-container" class="row g-4">
+      <!-- Loading indicator -->
+      <div class="col-12 text-center">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-2">Loading your students...</p>
+      </div>
     </div>
   </div>
 
-  <!-- Interest Form Modal -->
-  <div class="modal fade" id="interestFormModal" tabindex="-1" aria-labelledby="interestFormModalLabel" aria-hidden="true">
+  <!-- Student Details Modal -->
+  <div class="modal fade" id="studentDetailsModal" tabindex="-1" aria-labelledby="studentDetailsModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="interestFormModalLabel">Student Interest Form</h5>
+          <h5 class="modal-title" id="studentDetailsModalLabel">Student Details</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
-        <div class="modal-body" id="interestFormContent">
-          <div class="text-center">
+        <div class="modal-body">
+          <!-- Loading spinner for modal -->
+          <div id="modal-loading" class="text-center py-4">
             <div class="spinner-border text-primary" role="status">
               <span class="visually-hidden">Loading...</span>
             </div>
-            <p class="mt-2">Loading interest form...</p>
+            <p class="mt-2">Loading student details...</p>
+          </div>
+          
+          <!-- Student details content -->
+          <div id="student-details-content" style="display: none;">
+            <div class="row mb-3">
+              <div class="col-md-6">
+                <p><strong>Preferred Name:</strong> <span id="student-preferred-name"></span></p>
+                <p><strong>Email:</strong> <span id="student-email"></span></p>
+                <p><strong>Form Date:</strong> <span id="student-form-date"></span></p>
+              </div>
+              <div class="col-md-6">
+                <p><strong>Major:</strong> <span id="student-major"></span></p>
+                <p><strong>Minor:</strong> <span id="student-minor"></span></p>
+              </div>
+            </div>
+            <div class="row mb-3">
+              <div class="col-12">
+                <h6>Research Areas</h6>
+                <p id="student-research-areas"></p>
+              </div>
+            </div>
+            <div class="row">
+              <div class="col-12">
+                <h6>Notes for Mentor</h6>
+                <p id="student-notes"></p>
+              </div>
+            </div>
+          </div>
+          
+          <!-- Error message -->
+          <div id="modal-error" class="alert alert-danger" style="display: none;">
+            <p class="mb-0">Failed to load student details. The student may not have submitted an interest form yet.</p>
           </div>
         </div>
         <div class="modal-footer">
@@ -36,208 +88,337 @@
   </div>
 
   <script>
+    // Store all students and their mentor info globally for filtering
+    let allStudentsWithMentors = [];
+    let currentMentorEmail = '';
+
+    // Function to fetch all students
+    async function fetchStudents() {
+      try {
+        const response = await fetch('http://localhost:8000/api/students/');
+        if (!response.ok) {
+          throw new Error('Failed to fetch students');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error('Error fetching students:', error);
+        return [];
+      }
+    }
+
+    // Function to fetch current mentor's session details
     async function fetchMentorDetails() {
       try {
-          const response = await fetch('http://localhost:8000/authapp/debug-session/', {
-              credentials: 'include',  // Include cookies for session-based auth
-          });
-          if (!response.ok) {
-              throw new Error('Failed to fetch session details.');
-          }
-          return await response.json();
+        const response = await fetch('http://localhost:8000/authapp/debug-session/', {
+          credentials: 'include',  // Include cookies for session-based auth
+        });
+        if (!response.ok) {
+          throw new Error('Failed to fetch session details.');
+        }
+        return await response.json();
       } catch (error) {
-          console.error('Error fetching session details:', error);
+        console.error('Error fetching session details:', error);
+        return null;
+      }
+    }
+
+    // Function to fetch a student's mentor
+    async function fetchStudentMentor(studentId) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
+        if (!response.ok) {
           return null;
-      }
-    }
-
-    async function fetchMentorships() {
-      try {
-          // This is a placeholder - in a real implementation, you would have an API endpoint
-          // that returns all mentorships for the current mentor
-          const response = await fetch('http://localhost:8000/api/students/');
-          if (!response.ok) {
-              throw new Error('Failed to fetch students.');
-          }
-          return await response.json();
+        }
+        return await response.json();
       } catch (error) {
-          console.error('Error fetching students:', error);
-          return [];
+        console.error(`Error fetching mentor for student ${studentId}:`, error);
+        return null;
       }
     }
 
-    async function fetchInterestForm(studentId) {
+    // Function to fetch a student's interest form
+    async function fetchStudentInterestForm(studentId) {
       try {
-          const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
-          if (!response.ok) {
-              throw new Error('Failed to fetch interest form.');
-          }
-          return await response.json();
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch interest form');
+        }
+        return await response.json();
       } catch (error) {
-          console.error('Error fetching interest form:', error);
-          return { error: 'Failed to load interest form.' };
+        console.error(`Error fetching interest form for student ${studentId}:`, error);
+        throw error;
       }
     }
 
-    function displayInterestForm(form) {
-      const contentDiv = document.getElementById('interestFormContent');
+    // Function to display student cards
+    async function displayStudentCards(students) {
+      const container = document.getElementById('student-cards-container');
       
-      if (form.error) {
-          contentDiv.innerHTML = `
-              <div class="alert alert-warning">
-                  <i class="bi bi-exclamation-triangle-fill me-2"></i>
-                  ${form.error}
-              </div>
-          `;
-          return;
+      // Clear loading indicator
+      container.innerHTML = '';
+      
+      if (!students || students.length === 0) {
+        container.innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-info">
+              <p class="mb-0 text-center">No students found.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Process each student
+      allStudentsWithMentors = [];
+      const myStudents = [];
+      
+      for (const student of students) {
+        // Fetch mentor information for this student
+        let mentorInfo = await fetchStudentMentor(student.id);
+        let mentorDisplay = 'No mentor assigned';
+        let mentorClass = 'text-warning';
+        let mentorName = '';
+        let mentorEmail = '';
+        
+        if (mentorInfo && !mentorInfo.error) {
+          mentorName = mentorInfo.name;
+          mentorEmail = mentorInfo.email;
+          mentorDisplay = `Mentor: ${mentorName}`;
+          mentorClass = 'text-success';
+          
+          // Store student with mentor info
+          const studentWithMentor = {
+            ...student,
+            mentorName,
+            mentorEmail,
+            mentorDisplay,
+            mentorClass
+          };
+          
+          allStudentsWithMentors.push(studentWithMentor);
+          
+          // If this student is mentored by the current logged-in mentor, add to myStudents
+          if (mentorEmail === currentMentorEmail) {
+            myStudents.push(studentWithMentor);
+          }
+        }
       }
       
-      const formDate = new Date(form.form_date).toLocaleDateString();
+      // If no students are mentored by the current mentor
+      if (myStudents.length === 0) {
+        container.innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-info">
+              <p class="mb-0 text-center">You currently have no assigned students.</p>
+            </div>
+          </div>
+        `;
+        return;
+      }
       
-      contentDiv.innerHTML = `
-          <div class="card mb-4">
-              <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Student Information</h5>
-              </div>
-              <div class="card-body">
-                  <div class="row mb-3">
-                      <div class="col-md-6">
-                          <p><strong>Name:</strong> ${form.preferred_name}</p>
-                          <p><strong>Email:</strong> ${form.email}</p>
-                          <p><strong>CWID:</strong> ${form.cwid}</p>
-                      </div>
-                      <div class="col-md-6">
-                          <p><strong>Major:</strong> ${form.major || 'Not specified'}</p>
-                          <p><strong>Minor:</strong> ${form.minor || 'Not specified'}</p>
-                          <p><strong>Form Date:</strong> ${formDate}</p>
-                      </div>
-                  </div>
-              </div>
+      // Display only the students mentored by the current mentor
+      for (const student of myStudents) {
+        // Create student card
+        const studentCard = document.createElement('div');
+        studentCard.className = 'col-md-6 col-lg-4 mb-4 student-card';
+        studentCard.dataset.studentId = student.id;
+        studentCard.innerHTML = `
+          <div class="card h-100 shadow-sm cursor-pointer">
+            <div class="card-body">
+              <h5 class="card-title">${student.Name || 'Unknown'}</h5>
+              <p class="card-text">
+                <i class="bi bi-envelope me-2"></i>
+                <a href="mailto:${student.email}" class="text-decoration-none">${student.email}</a>
+              </p>
+              <p class="card-text ${student.mentorClass}">
+                <i class="bi bi-person-badge me-2"></i>
+                ${student.mentorDisplay}
+              </p>
+            </div>
           </div>
-          
-          <div class="card mb-4">
-              <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Research Interests</h5>
-              </div>
-              <div class="card-body">
-                  <p>${form.research_areas || 'No research interests specified.'}</p>
-              </div>
-          </div>
-          
-          <div class="card">
-              <div class="card-header bg-primary text-white">
-                  <h5 class="mb-0">Notes for Mentor</h5>
-              </div>
-              <div class="card-body">
-                  <p>${form.notes_for_mentor || 'No notes provided.'}</p>
-              </div>
-          </div>
-      `;
+        `;
+        
+        // Add click event to show modal
+        studentCard.addEventListener('click', function() {
+          showStudentDetailsModal(student.id);
+        });
+        
+        container.appendChild(studentCard);
+      }
     }
 
-    async function showInterestForm(studentId) {
+    // Function to show student details modal
+    async function showStudentDetailsModal(studentId) {
+      // Get modal elements
+      const modal = new bootstrap.Modal(document.getElementById('studentDetailsModal'));
+      const modalTitle = document.getElementById('studentDetailsModalLabel');
+      const loadingElement = document.getElementById('modal-loading');
+      const contentElement = document.getElementById('student-details-content');
+      const errorElement = document.getElementById('modal-error');
+      
+      // Reset modal state
+      loadingElement.style.display = 'block';
+      contentElement.style.display = 'none';
+      errorElement.style.display = 'none';
+      
+      // Find student in our array
+      const student = allStudentsWithMentors.find(s => s.id === studentId);
+      if (student) {
+        modalTitle.textContent = `${student.Name || 'Student'} Details`;
+      } else {
+        modalTitle.textContent = 'Student Details';
+      }
+      
       // Show modal
-      const modal = new bootstrap.Modal(document.getElementById('interestFormModal'));
       modal.show();
       
-      // Reset content to loading state
-      document.getElementById('interestFormContent').innerHTML = `
-          <div class="text-center">
-              <div class="spinner-border text-primary" role="status">
-                  <span class="visually-hidden">Loading...</span>
-              </div>
-              <p class="mt-2">Loading interest form...</p>
-          </div>
-      `;
-      
-      // Fetch and display the interest form
-      const form = await fetchInterestForm(studentId);
-      displayInterestForm(form);
+      try {
+        // Fetch student interest form
+        const interestForm = await fetchStudentInterestForm(studentId);
+        
+        // Hide loading, show content
+        loadingElement.style.display = 'none';
+        contentElement.style.display = 'block';
+        
+        // Populate modal with data
+        document.getElementById('student-preferred-name').textContent = interestForm.preferred_name || 'N/A';
+        document.getElementById('student-email').textContent = interestForm.email || 'N/A';
+        document.getElementById('student-form-date').textContent = interestForm.form_date || 'N/A';
+        document.getElementById('student-major').textContent = interestForm.major || 'N/A';
+        document.getElementById('student-minor').textContent = interestForm.minor || 'N/A';
+        
+        // Format research areas (assuming it's a JSON string)
+        let researchAreas = 'N/A';
+        if (interestForm.research_areas) {
+          try {
+            // Try to parse as JSON if it's a string
+            if (typeof interestForm.research_areas === 'string') {
+              const areas = JSON.parse(interestForm.research_areas);
+              researchAreas = Object.values(areas).join(', ');
+            } else {
+              // If it's already an object
+              researchAreas = Object.values(interestForm.research_areas).join(', ');
+            }
+          } catch (e) {
+            // If parsing fails, just display as is
+            researchAreas = interestForm.research_areas;
+          }
+        }
+        document.getElementById('student-research-areas').textContent = researchAreas;
+        
+        // Notes for mentor
+        document.getElementById('student-notes').textContent = interestForm.notes_for_mentor || 'N/A';
+        
+      } catch (error) {
+        // Hide loading, show error
+        loadingElement.style.display = 'none';
+        errorElement.style.display = 'block';
+        console.error('Error loading student details:', error);
+      }
     }
 
-    // Display mentor's students
-    async function displayMyStudents() {
-      const session = await fetchMentorDetails();
-      const students = await fetchMentorships();
-      const myStudentsDiv = document.getElementById('my-students');
+    // Function to filter students based on search input
+    function filterStudents(searchTerm) {
+      searchTerm = searchTerm.toLowerCase().trim();
       
-      if (!session || !session.session) {
-          myStudentsDiv.innerHTML = '<p class="text-center">Please log in to view your students.</p>';
-          return;
+      // If search is empty, show all students
+      if (!searchTerm) {
+        document.querySelectorAll('.student-card').forEach(card => {
+          card.style.display = 'block';
+        });
+        return;
       }
-
-      const mentorEmail = session.session.email;
       
-      // For now, we'll just display all students with a note that this is a placeholder
-      // In a real implementation, you would filter students by mentor
+      // Filter students based on search term
+      const myStudents = allStudentsWithMentors.filter(student => student.mentorEmail === currentMentorEmail);
+      myStudents.forEach(student => {
+        const card = document.querySelector(`.student-card[data-student-id="${student.id}"]`);
+        if (!card) return;
+        
+        const nameMatch = (student.Name || '').toLowerCase().includes(searchTerm);
+        const emailMatch = (student.email || '').toLowerCase().includes(searchTerm);
+        
+        if (nameMatch || emailMatch) {
+          card.style.display = 'block';
+        } else {
+          card.style.display = 'none';
+        }
+      });
       
-      if (students && students.length > 0) {
-          myStudentsDiv.innerHTML = `
-            <div class="col-12 mb-4">
-              <div class="alert alert-info">
-                <strong>Note:</strong> This is a placeholder view showing all students. In the final implementation, this will show only students assigned to you.
-              </div>
+      // Check if any cards are visible
+      const visibleCards = document.querySelectorAll('.student-card[style="display: block"]');
+      const noResultsMessage = document.getElementById('no-results-message');
+      
+      if (visibleCards.length === 0) {
+        // No results found
+        if (!noResultsMessage) {
+          const container = document.getElementById('student-cards-container');
+          const message = document.createElement('div');
+          message.id = 'no-results-message';
+          message.className = 'col-12';
+          message.innerHTML = `
+            <div class="alert alert-info">
+              <p class="mb-0 text-center">No students found matching "${searchTerm}"</p>
             </div>
           `;
-          
-          students.forEach(student => {
-              const studentCard = `
-                <div class="col-md-6 col-lg-4 student-card">
-                  <div class="card h-100 shadow-sm hover-shadow-lg transition-all" data-student-id="${student.cwid}" style="cursor: pointer;">
-                    <div class="card-body">
-                      <h3 class="card-title h4 mb-2">${student.name}</h3>
-                      <p class="text-primary fw-bold mb-3">Student</p>
-                      <div class="d-flex flex-column gap-2 text-muted small">
-                        <div><i class="bi bi-envelope me-2"></i><a href="mailto:${student.email}" class="text-primary text-decoration-none">${student.email}</a></div>
-                        <div><i class="bi bi-person-badge me-2"></i>CWID: ${student.cwid}</div>
-                        <div class="mt-3">
-                          <button class="btn btn-sm btn-primary schedule-meeting-btn" data-student-id="${student.cwid}">Schedule Meeting</button>
-                          <button class="btn btn-sm btn-outline-primary view-form-btn" data-student-id="${student.cwid}">View Interest Form</button>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              `;
-              
-              myStudentsDiv.insertAdjacentHTML('beforeend', studentCard);
-          });
-
-          // Add event listeners to cards and buttons
-          document.querySelectorAll('.student-card .card').forEach(card => {
-              card.addEventListener('click', function(e) {
-                  // Don't trigger if clicking on a button or link
-                  if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || 
-                      e.target.closest('button') || e.target.closest('a')) {
-                      return;
-                  }
-                  
-                  const studentId = this.getAttribute('data-student-id');
-                  showInterestForm(studentId);
-              });
-          });
-          
-          document.querySelectorAll('.view-form-btn').forEach(button => {
-              button.addEventListener('click', function(e) {
-                  e.stopPropagation(); // Prevent card click
-                  const studentId = this.getAttribute('data-student-id');
-                  showInterestForm(studentId);
-              });
-          });
-          
-          document.querySelectorAll('.schedule-meeting-btn').forEach(button => {
-              button.addEventListener('click', function(e) {
-                  e.stopPropagation(); // Prevent card click
-                  const studentId = this.getAttribute('data-student-id');
-                  alert(`Schedule meeting with student ID: ${studentId} - This functionality will be implemented in the future.`);
-              });
-          });
-      } else {
-          myStudentsDiv.innerHTML = '<p class="text-center">No students found.</p>';
+          container.appendChild(message);
+        }
+      } else if (noResultsMessage) {
+        // Remove no results message if it exists
+        noResultsMessage.remove();
       }
     }
-    
-    // Call the function to display mentor's students
-    displayMyStudents();
+
+    // Initialize the page
+    document.addEventListener('DOMContentLoaded', async function() {
+      console.log('My Students page loaded - fetching mentor details and students');
+      
+      // Get current mentor's email from session
+      const sessionData = await fetchMentorDetails();
+      if (sessionData && sessionData.session && sessionData.session.email) {
+        currentMentorEmail = sessionData.session.email;
+        console.log('Current mentor email:', currentMentorEmail);
+        
+        // Fetch and display students
+        const students = await fetchStudents();
+        await displayStudentCards(students);
+        
+        // Set up search functionality
+        const searchInput = document.getElementById('student-search');
+        const clearButton = document.getElementById('clear-search');
+        
+        searchInput.addEventListener('input', function() {
+          filterStudents(this.value);
+        });
+        
+        clearButton.addEventListener('click', function() {
+          searchInput.value = '';
+          filterStudents('');
+        });
+        
+        // Add cursor pointer style for student cards
+        document.head.insertAdjacentHTML('beforeend', `
+          <style>
+            .cursor-pointer {
+              cursor: pointer;
+            }
+            .cursor-pointer:hover {
+              box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+              transform: translateY(-2px);
+              transition: all 0.2s ease-in-out;
+            }
+          </style>
+        `);
+      } else {
+        // Handle case where mentor is not logged in
+        document.getElementById('student-cards-container').innerHTML = `
+          <div class="col-12">
+            <div class="alert alert-warning">
+              <p class="mb-0 text-center">Please log in to view your students.</p>
+            </div>
+          </div>
+        `;
+      }
+    });
   </script>
 </body> 
