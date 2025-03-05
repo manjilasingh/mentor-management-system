@@ -5,13 +5,20 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Logout</title>
     <script>
-        // Clear the logged-in student ID from localStorage
-        localStorage.removeItem('loggedInStudentId');
-        // Redirect to the login page
-        window.location.href = '/login';
+        // Clear any local storage data
+        localStorage.clear();
+        sessionStorage.clear();
+        
+        // Wait a moment before redirecting to prevent potential race conditions
+        setTimeout(function() {
+            window.location.href = '/login';
+        }, 500);
     </script>
 </head>
 <body>
-    <p>Logging out...</p>
+    <div style="text-align: center; margin-top: 100px;">
+        <h3>Logging out...</h3>
+        <p>You will be redirected to the login page shortly.</p>
+    </div>
 </body>
 </html>

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - CS Mentor Hub</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f8f9fa;
+            padding-top: 100px;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+        }
+        .login-container {
+            max-width: 500px;
+            margin: 0 auto;
+            padding: 40px;
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            text-align: center;
+        }
+        .login-logo {
+            margin-bottom: 30px;
+        }
+        .btn-microsoft {
+            background-color: #2f2f2f;
+            color: white;
+            padding: 12px 24px;
+            font-weight: 500;
+            margin-top: 20px;
+            transition: all 0.3s ease;
+        }
+        .btn-microsoft:hover {
+            background-color: #0078d4;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+        }
+        .login-icon {
+            font-size: 3rem;
+            color: #0078d4;
+            margin-bottom: 20px;
+        }
+        .error-message {
+            color: #dc3545;
+            margin-top: 15px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12">
+                <div class="login-container">
+                    <div class="login-logo">
+                        <div class="login-icon">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+                        <h1>CS Mentor Hub</h1>
+                        <p class="text-muted">Mentor Management System</p>
+                    </div>
+                    <div class="login-form">
+                        <h3 class="mb-4">Welcome</h3>
+                        <p class="mb-4">Please sign in with your Microsoft account to access the Mentor Management System.</p>
+                        <a href="http://localhost:8000/authapp/microsoft/login" class="btn btn-microsoft btn-lg" id="microsoft-login-btn">
+                            <i class="bi bi-microsoft me-2"></i> Sign in with Microsoft
+                        </a>
+                        <div class="error-message" id="error-message">
+                            There was a problem with the login process. Please try again.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Check if there was an error in the URL
+        function checkForErrors() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.has('error')) {
+                document.getElementById('error-message').style.display = 'block';
+            }
+        }
+        
+        // Prevent multiple clicks on login button
+        document.getElementById('microsoft-login-btn').addEventListener('click', function(e) {
+            // Store a flag in sessionStorage to prevent redirect loops
+            sessionStorage.setItem('login_attempt', 'true');
+            
+            // Disable the button to prevent multiple clicks
+            this.setAttribute('disabled', 'disabled');
+            this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Signing in...';
+        });
+        
+        // Check for redirect loops
+        function checkForRedirectLoop() {
+            // If we've attempted login and returned to this page, there might be an issue
+            if (sessionStorage.getItem('login_attempt') === 'true') {
+                // Clear the flag
+                sessionStorage.removeItem('login_attempt');
+                
+                // Show error message
+                document.getElementById('error-message').style.display = 'block';
+                
+                // Reset the button
+                const loginBtn = document.getElementById('microsoft-login-btn');
+                loginBtn.removeAttribute('disabled');
+                loginBtn.innerHTML = '<i class="bi bi-microsoft me-2"></i> Sign in with Microsoft';
+            }
+        }
+        
+        // Run on page load
+        window.addEventListener('DOMContentLoaded', function() {
+            // Don't check login status on the login page to prevent potential loops
+            // checkLoginStatus();
+            checkForErrors();
+            checkForRedirectLoop();
+        });
+    </script>
+</body>
+</html> 

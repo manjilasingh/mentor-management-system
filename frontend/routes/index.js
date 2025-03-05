@@ -24,6 +24,9 @@ router.use('/welcome', welcomeRoute);
 const submitInfoRoute = require('./submit-info');
 router.use('/submit-info', submitInfoRoute);
 
+const loginRoute = require('./login');
+router.use('/login', loginRoute);
+
 
 // Error handling middleware
 router.use((err, req, res, next) => {

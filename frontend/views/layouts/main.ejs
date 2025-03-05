@@ -25,7 +25,7 @@
                     <li class="nav-item"><a class="nav-link" href="/mentor-directory">Mentor Directory</a></li>
                     <li class="nav-item"><a class="nav-link" href="/meet-my-mentor">Meet my Mentor</a></li>
                     <li class="nav-item"><a class="nav-link" href="/log-meeting">Log a Meeting</a></li>
-                    <li class="nav-item"><a id="login-logout-button" class="nav-link" href="http://localhost:8000/authapp/microsoft/login/">Login</a></li>
+                    <li class="nav-item"><a id="login-logout-button" class="nav-link" href="/login">Login</a></li>
                     
                 </ul>
             </div>
@@ -78,13 +78,11 @@
             if (session) {
                 // User is logged in
                 loginButton.textContent = 'Logout';
-                loginButton.href = 'http://localhost:8000/authapp/microsoft/logout';  // Remove the href to prevent navigation
-         
+                loginButton.href = 'http://localhost:8000/authapp/microsoft/logout';
             } else {
                 // User is not logged in
                 loginButton.textContent = 'Login';
-                loginButton.href = 'http://localhost:8000/authapp/microsoft/login';  // Set the login URL
-       
+                loginButton.href = '/login';  // Updated to use our new login page
             }
         }
 

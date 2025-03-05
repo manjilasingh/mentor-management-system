@@ -3,11 +3,13 @@ var express = require('express');
 var path = require('path');
 var cookieParser = require('cookie-parser');
 var logger = require('morgan');
+var session = require('express-session');
 
 var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 const expressLayouts = require('express-ejs-layouts');
 const helmet = require('helmet');
+const { requireAuth } = require('./middleware/auth');
 
 
 var app = express();
@@ -70,6 +72,21 @@ app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
 app.use(express.static(path.join(__dirname, 'public')));
 
+// Add session support
+app.use(session({
+  secret: 'mentor-management-system-secret',
+  resave: false,
+  saveUninitialized: true,
+  cookie: { 
+    secure: false, // Set to true in production with HTTPS
+    maxAge: 24 * 60 * 60 * 1000 // 24 hours
+  }
+}));
+
+// Apply authentication middleware to all routes
+app.use(requireAuth);
+
+// Mount routers
 app.use('/', indexRouter);
 app.use('/users', usersRouter);
 

@@ -25,7 +25,7 @@ def microsoft_login(request):
 def microsoft_callback(request):
     code = request.GET.get('code')
     if not code:
-        return Response({"error": "Authorization code is missing."}, status=400)
+        return redirect('http://localhost:3000/login?error=missing_code')
 
     token_url = f"https://login.microsoftonline.com/{settings.MICROSOFT_TENANT_ID}/oauth2/v2.0/token"
     data = {
@@ -44,10 +44,11 @@ def microsoft_callback(request):
         access_token = token_data.get('access_token')
 
         if not access_token:
-            return Response({"error": "Access token not received from Microsoft."}, status=500)
+            return redirect('http://localhost:3000/login?error=no_access_token')
 
     except requests.exceptions.RequestException as e:
-        return Response({"error": "Failed to fetch access token."}, status=500)
+        print(f"Token exchange error: {str(e)}")
+        return redirect('http://localhost:3000/login?error=token_exchange')
 
     try:
         # Fetch user profile from Microsoft Graph API
@@ -68,7 +69,8 @@ def microsoft_callback(request):
 
 
     except requests.exceptions.RequestException as e:
-        return Response({"error": "Failed to fetch user profile. Check API permissions."}, status=500)
+        print(f"Profile fetch error: {str(e)}")
+        return redirect('http://localhost:3000/login?error=profile_fetch')
 
 
     # Redirect to frontend application
@@ -137,7 +139,7 @@ def check_student_exists(request):
 def logout(request):
     # Clear the session
     request.session.flush()
-    return redirect('http://localhost:3000')
+    return redirect('http://localhost:3000/login')
 
 @api_view(['GET'])
 def debug_session(request):
