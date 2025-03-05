@@ -9,7 +9,7 @@ var indexRouter = require('./routes/index');
 var usersRouter = require('./routes/users');
 const expressLayouts = require('express-ejs-layouts');
 const helmet = require('helmet');
-const { requireAuth } = require('./middleware/auth');
+const { requireAuth, checkUserRole } = require('./middleware/auth');
 
 
 var app = express();
@@ -85,6 +85,9 @@ app.use(session({
 
 // Apply authentication middleware to all routes
 app.use(requireAuth);
+
+// Apply role check middleware after authentication
+app.use(checkUserRole);
 
 // Mount routers
 app.use('/', indexRouter);

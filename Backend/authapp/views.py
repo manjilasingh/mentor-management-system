@@ -67,13 +67,34 @@ def microsoft_callback(request):
         # Save the session
         request.session.save()
 
+        # Get the user's email
+        email = user_profile.get('mail')
+        
+        # Check if the email is in the students table
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id FROM students WHERE email = %s", [email])
+            student = cursor.fetchone()
+            
+            if student:
+                # Redirect students to the main application
+                return redirect('http://localhost:3000/')
+            
+            # Check if the email is in the mentors table
+            cursor.execute("SELECT id FROM mentors WHERE email = %s", [email])
+            mentor = cursor.fetchone()
+            
+            if mentor:
+                # Redirect mentors to the mentor dashboard
+                return redirect('http://localhost:3000/mentor-dashboard')
+            
+            # If not found in either table, redirect to unauthorized page
+            return redirect('http://localhost:3000/unauthorized?message=Please contact Dr. Anderson')
 
     except requests.exceptions.RequestException as e:
         print(f"Profile fetch error: {str(e)}")
         return redirect('http://localhost:3000/login?error=profile_fetch')
 
-
-    # Redirect to frontend application
+    # Fallback redirect to frontend application
     return redirect('http://localhost:3000/')
 
 @api_view(['GET'])
@@ -144,3 +165,34 @@ def logout(request):
 @api_view(['GET'])
 def debug_session(request):
     return Response({"session": request.session.get('user')})
+
+@api_view(['GET'])
+def check_user_role(request):
+    # Check if the user is logged in
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({"error": "Not logged in."}, status=401)
+
+    email = user['email']
+
+    try:
+        # Check if the email is in the students table
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id FROM students WHERE email = %s", [email])
+            student = cursor.fetchone()
+            
+            if student:
+                return JsonResponse({"role": "student", "id": student[0]})
+            
+            # Check if the email is in the mentors table
+            cursor.execute("SELECT id FROM mentors WHERE email = %s", [email])
+            mentor = cursor.fetchone()
+            
+            if mentor:
+                return JsonResponse({"role": "mentor", "id": mentor[0]})
+            
+            # If not found in either table
+            return JsonResponse({"role": "unauthorized", "message": "Please contact Dr. Anderson"})
+            
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

@@ -27,6 +27,16 @@ router.use('/submit-info', submitInfoRoute);
 const loginRoute = require('./login');
 router.use('/login', loginRoute);
 
+// Route for unauthorized users
+router.get('/unauthorized', function(req, res, next) {
+  const message = req.query.message || 'Please contact Dr. Anderson';
+  res.render('unauthorized', { message: message });
+});
+
+// Placeholder route for mentor dashboard
+router.get('/mentor-dashboard', function(req, res, next) {
+  res.render('mentor-dashboard', { title: 'Mentor Dashboard' });
+});
 
 // Error handling middleware
 router.use((err, req, res, next) => {

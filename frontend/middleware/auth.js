@@ -97,4 +97,104 @@ const requireAuth = async (req, res, next) => {
   }
 };
 
-module.exports = { requireAuth }; 
+/**
+ * Middleware to check the user's role and redirect accordingly
+ * - Students: Allow access to student pages
+ * - Mentors: Redirect to mentor dashboard (not implemented yet)
+ * - Unauthorized: Show error message
+ */
+const checkUserRole = async (req, res, next) => {
+  try {
+    // Skip role check for public paths and authentication-related paths
+    const publicPaths = [
+      '/login',
+      '/logout',
+      '/stylesheets',
+      '/javascripts',
+      '/images',
+      '/favicon.ico',
+      '/unauthorized'
+    ];
+    
+    // Check if the current path starts with any of the public paths
+    const isPublicPath = publicPaths.some(path => 
+      req.path === path || req.path.startsWith(`${path}/`)
+    );
+    
+    // Allow access to public paths without role check
+    if (isPublicPath) {
+      return next();
+    }
+    
+    // Skip role check for OAuth callback URLs
+    if (req.path.includes('/microsoft/callback') || 
+        req.query.code || 
+        req.query.state || 
+        req.query.session_state) {
+      return next();
+    }
+    
+    // Check user role with the backend
+    try {
+      // Use backend service name instead of localhost for container communication
+      const backendUrl = 'http://backend:8000/authapp/api/check-user-role/';
+      
+      const response = await fetch(backendUrl, {
+        headers: {
+          cookie: req.headers.cookie || ''
+        },
+        credentials: 'include',
+        timeout: 3000
+      });
+      
+      if (response.ok) {
+        const data = await response.json();
+        
+        // Store the user role in the request object for use in routes
+        req.userRole = data.role;
+        
+        // Handle different roles
+        if (data.role === 'student') {
+          // Allow students to access student pages
+          return next();
+        } else if (data.role === 'mentor') {
+          // For now, redirect mentors to a placeholder page
+          // This will be replaced with actual mentor dashboard later
+          if (!req.path.startsWith('/mentor-dashboard')) {
+            return res.redirect('/mentor-dashboard');
+          }
+          return next();
+        } else if (data.role === 'unauthorized') {
+          // Redirect unauthorized users to an error page
+          return res.redirect('/unauthorized?message=' + encodeURIComponent(data.message || 'Please contact Dr. Anderson'));
+        }
+      }
+      
+      // If we couldn't determine the role, redirect to login
+      return res.redirect('/login');
+      
+    } catch (fetchError) {
+      console.error('Error checking user role:', fetchError);
+      // If there's an error checking the role, still allow access to public paths
+      if (isPublicPath) {
+        return next();
+      }
+      
+      // For OAuth callback paths, allow access even if there's an error
+      if (req.path.includes('/microsoft/callback') || 
+          req.query.code || 
+          req.query.state || 
+          req.query.session_state) {
+        return next();
+      }
+      
+      // For non-public paths, redirect to login page if there's an error
+      return res.redirect('/login');
+    }
+  } catch (error) {
+    console.error('Role check middleware error:', error);
+    return res.redirect('/login');
+  }
+};
+
+module.exports = { requireAuth, checkUserRole }; 

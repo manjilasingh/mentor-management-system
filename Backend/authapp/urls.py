@@ -8,4 +8,5 @@ urlpatterns = [
     path('api/mentor/', views.get_mentor_details, name='get_mentor_details'),
     path('debug-session/', views.debug_session, name='debug_session'),
     path('api/check-student-exists/', views.check_student_exists, name='check_student_exists'),
+    path('api/check-user-role/', views.check_user_role, name='check_user_role'),
 ]
