@@ -61,3 +61,27 @@ export async function fetchMentors() {
     }
 }
 
+export async function updateMentorNotes(studentId, mentorNotes) {
+    try {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/update_mentor_notes/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include', // Include cookies for session-based auth
+            body: JSON.stringify({
+                mentor_notes: mentorNotes
+            })
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to update mentor notes: ' + response.statusText);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error updating mentor notes:', error);
+        throw error;
+    }
+}
+

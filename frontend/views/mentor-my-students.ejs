@@ -70,7 +70,13 @@
             <div class="row mb-3">
               <div class="col-12">
                 <h6>Mentor Notes</h6>
-                <div id="student-mentor-notes" class="p-3 bg-light rounded"></div>
+                <div id="mentor-notes-container" class="p-3 bg-light rounded">
+                  <div id="mentor-notes-display"></div>
+                  <textarea id="mentor-notes-editor" class="form-control mt-2" style="display: none;"></textarea>
+                  <div class="mt-2" id="mentor-notes-actions">
+                    <button id="edit-notes-btn" class="btn btn-sm btn-primary">Edit Notes</button>
+                  </div>
+                </div>
               </div>
             </div>
           </div>
@@ -81,6 +87,10 @@
           </div>
         </div>
         <div class="modal-footer">
+          <div id="save-notes-loading" class="spinner-border text-primary me-2" role="status" style="display: none;">
+            <span class="visually-hidden">Saving...</span>
+          </div>
+          <button type="button" id="save-notes-btn" class="btn btn-primary" style="display: none;">Save Notes</button>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -146,6 +156,30 @@
         return await response.json();
       } catch (error) {
         console.error(`Error fetching interest form for student ${studentId}:`, error);
+        throw error;
+      }
+    }
+
+    async function updateMentorNotes(studentId, mentorNotes) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/update_mentor_notes/`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          credentials: 'include', // Include cookies for session-based auth
+          body: JSON.stringify({
+            mentor_notes: mentorNotes
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to update mentor notes: ' + response.statusText);
+        }
+
+        return await response.json();
+      } catch (error) {
+        console.error('Error updating mentor notes:', error);
         throw error;
       }
     }
@@ -309,7 +343,50 @@
         modalTitle.textContent = `${student.Name || 'Student'} Details`;
         
         // Display mentor notes from our cached data
-        document.getElementById('student-mentor-notes').textContent = student.mentorNotes || 'No notes available';
+        document.getElementById('mentor-notes-display').textContent = student.mentorNotes || 'No notes available';
+        document.getElementById('mentor-notes-editor').value = student.mentorNotes || '';
+        
+        // Set up edit button event handler
+        const editNotesBtn = document.getElementById('edit-notes-btn');
+        const saveNotesBtn = document.getElementById('save-notes-btn');
+        const notesDisplay = document.getElementById('mentor-notes-display');
+        const notesEditor = document.getElementById('mentor-notes-editor');
+        
+        editNotesBtn.onclick = function() {
+          notesDisplay.style.display = 'none';
+          notesEditor.style.display = 'block';
+          editNotesBtn.style.display = 'none';
+          saveNotesBtn.style.display = 'inline-block';
+        };
+        
+        saveNotesBtn.onclick = async function() {
+          // Show loading spinner
+          document.getElementById('save-notes-loading').style.display = 'inline-block';
+          saveNotesBtn.disabled = true;
+          
+          try {
+            // Save the updated notes
+            const updatedNotes = notesEditor.value;
+            const result = await updateMentorNotes(student.id, updatedNotes);
+            
+            // Update the display and cached data
+            notesDisplay.textContent = updatedNotes;
+            student.mentorNotes = updatedNotes;
+            
+            // Switch back to display mode
+            notesDisplay.style.display = 'block';
+            notesEditor.style.display = 'none';
+            editNotesBtn.style.display = 'inline-block';
+            saveNotesBtn.style.display = 'none';
+          } catch (error) {
+            console.error('Error updating mentor notes:', error);
+            alert('Failed to update mentor notes. Please try again.');
+          } finally {
+            // Hide loading spinner
+            document.getElementById('save-notes-loading').style.display = 'none';
+            saveNotesBtn.disabled = false;
+          }
+        };
       } else {
         modalTitle.textContent = 'Student Details';
       }
@@ -480,6 +557,17 @@
               padding: 8px;
               background-color: #f8f9fa;
               border-radius: 4px;
+            }
+            #mentor-notes-display {
+              min-height: 100px;
+              white-space: pre-wrap;
+            }
+            #mentor-notes-editor {
+              min-height: 150px;
+              resize: vertical;
+            }
+            #mentor-notes-container {
+              border: 1px solid #dee2e6;
             }
           </style>
         `);

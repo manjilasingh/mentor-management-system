@@ -68,7 +68,9 @@
                         <div class="row mb-3">
                             <div class="col-12">
                                 <h6>Mentor Notes</h6>
-                                <div id="student-mentor-notes" class="p-3 bg-light rounded"></div>
+                                <div id="mentor-notes-container" class="p-3 bg-light rounded">
+                                    <div id="mentor-notes-display"></div>
+                                </div>
                             </div>
                         </div>
                     </div>
@@ -263,7 +265,7 @@
                 modalTitle.textContent = `${student.Name || 'Student'} Details`;
                 
                 // Display mentor notes from our cached data
-                document.getElementById('student-mentor-notes').textContent = student.mentorNotes || 'No notes available';
+                document.getElementById('mentor-notes-display').textContent = student.mentorNotes || 'No notes available';
             } else {
                 modalTitle.textContent = 'Student Details';
             }
@@ -426,6 +428,13 @@
                         padding: 8px;
                         background-color: #f8f9fa;
                         border-radius: 4px;
+                    }
+                    #mentor-notes-display {
+                        min-height: 100px;
+                        white-space: pre-wrap;
+                    }
+                    #mentor-notes-container {
+                        border: 1px solid #dee2e6;
                     }
                 </style>
             `);

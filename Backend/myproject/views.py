@@ -218,3 +218,64 @@ class StudentInterestFormView(APIView):
             return JsonResponse(response_data)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class UpdateMentorNotesView(APIView):
+    def post(self, request, student_id):
+        try:
+            # Parse JSON data
+            data = json.loads(request.body)
+            mentor_notes = data.get('mentor_notes')
+            
+            if not mentor_notes:
+                return JsonResponse({"error": "Mentor notes are required."}, status=400)
+            
+            # Ensure user is logged in
+            user = request.session.get('user')
+            if not user:
+                return JsonResponse({"error": "Not logged in."}, status=401)
+            
+            mentor_email = user['email']
+            
+            # Find the mentorship record for this student
+            with connection.cursor() as cursor:
+                # First verify that the logged-in mentor is actually the mentor for this student
+                cursor.execute("""
+                    SELECT ms.id 
+                    FROM mentorships ms
+                    JOIN mentors m ON ms.faculty_id = m.id
+                    WHERE ms.student_id = %s AND m.email = %s
+                """, [student_id, mentor_email])
+                
+                mentorship = cursor.fetchone()
+                if not mentorship:
+                    return JsonResponse({"error": "You are not authorized to update notes for this student."}, status=403)
+                
+                mentorship_id = mentorship[0]
+                
+                # Get the latest interest form for this mentorship
+                cursor.execute("""
+                    SELECT id 
+                    FROM interest_form 
+                    WHERE mentorship_id = %s 
+                    ORDER BY form_date DESC 
+                    LIMIT 1
+                """, [mentorship_id])
+                
+                interest_form = cursor.fetchone()
+                if not interest_form:
+                    return JsonResponse({"error": "No interest form found for this student."}, status=404)
+                
+                interest_form_id = interest_form[0]
+                
+                # Update the mentor notes in the interest form
+                cursor.execute("""
+                    UPDATE interest_form 
+                    SET mentor_notes = %s 
+                    WHERE id = %s
+                """, [mentor_notes, interest_form_id])
+                
+            return JsonResponse({"message": "Mentor notes updated successfully"})
+            
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
