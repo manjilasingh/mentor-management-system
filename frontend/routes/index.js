@@ -1,31 +1,100 @@
 var express = require('express');
 var router = express.Router();
 const fetch = require('node-fetch');
+
 /* GET home page. */
 router.get('/', function(req, res, next) {
-  res.render('index', { title: 'Express' });
+  // Redirect root to student dashboard for now
+  res.redirect('/student');
 });
 
+// Create a student router for all student-related routes
+const studentRouter = express.Router();
+
+// Mount all existing routes to the student router
 const gettingStartedRoute = require('./getting-started.js');
-router.use('/getting-started', gettingStartedRoute);
+studentRouter.use('/getting-started', gettingStartedRoute);
 
 const mentorDirectoryRoute = require('./mentor-directory');
-router.use('/mentor-directory', mentorDirectoryRoute);
+studentRouter.use('/mentor-directory', mentorDirectoryRoute);
 
 const meetMyMentorRoute = require('./meet-my-mentor');
-router.use('/meet-my-mentor', meetMyMentorRoute);
-
-const logoutRoute = require('./logout');
-router.use('/logout', logoutRoute);
+studentRouter.use('/meet-my-mentor', meetMyMentorRoute);
 
 const welcomeRoute = require('./welcome');
-router.use('/welcome', welcomeRoute);
+studentRouter.use('/welcome', welcomeRoute);
 
 const submitInfoRoute = require('./submit-info');
-router.use('/submit-info', submitInfoRoute);
+studentRouter.use('/submit-info', submitInfoRoute);
+
+const infoFormRoute = require('./info-form');
+studentRouter.use('/info-form', infoFormRoute);
+
+// Student dashboard (root of student routes)
+studentRouter.get('/', function(req, res, next) {
+  res.render('index', { title: 'Student Dashboard' });
+});
+
+studentRouter.get('/log-meeting', function(req, res, next) {
+  res.render('log-meeting'); 
+});
+
+// Placeholder route for schedule-meeting
+studentRouter.get('/schedule-meeting', function(req, res, next) {
+  res.render('meet-my-mentor', { title: 'Schedule a Meeting' }); 
+});
+
+// Placeholder route for register
+studentRouter.get('/register', function(req, res, next) {
+  res.render('mentor-directory', { title: 'Request Mentor Change' }); 
+});
+
+// Mount the student router at /student
+router.use('/student', studentRouter);
+
+// Create a mentor router for all mentor-related routes
+const mentorRouter = express.Router();
+
+// Mount all existing routes to the mentor router with proper title parameters
+mentorRouter.get('/getting-started', function(req, res, next) {
+  res.render('getting-started', { title: 'Getting Started', layout: 'layouts/mentor' });
+});
+
+// Customize the mentor-directory route to show all students
+mentorRouter.get('/mentor-directory', function(req, res, next) {
+  res.render('mentor-all-students', { title: 'All Students', layout: 'layouts/mentor' });
+});
+
+// Customize the meet-my-mentor route to show assigned students
+mentorRouter.get('/meet-my-mentor', function(req, res, next) {
+  res.render('mentor-my-students', { title: 'My Students', layout: 'layouts/mentor' });
+});
+
+mentorRouter.get('/welcome', function(req, res, next) {
+  res.render('welcome', { title: 'Welcome', layout: 'layouts/mentor' });
+});
+
+mentorRouter.get('/submit-info', function(req, res, next) {
+  res.render('submit-info', { title: 'Submit Info', layout: 'layouts/mentor' });
+});
+
+mentorRouter.get('/info-form', function(req, res, next) {
+  res.render('info-form', { title: 'Info Form', layout: 'layouts/mentor' });
+});
+
+// Mentor dashboard (root of mentor routes) - use custom mentor index view
+mentorRouter.get('/', function(req, res, next) {
+  res.render('mentor-index', { title: 'Mentor Dashboard', isMentor: true, layout: 'layouts/mentor' });
+});
+
+// Mount the mentor router at /mentor
+router.use('/mentor', mentorRouter);
 
 const loginRoute = require('./login');
 router.use('/login', loginRoute);
+
+const logoutRoute = require('./logout');
+router.use('/logout', logoutRoute);
 
 // Route for unauthorized users
 router.get('/unauthorized', function(req, res, next) {
@@ -33,9 +102,9 @@ router.get('/unauthorized', function(req, res, next) {
   res.render('unauthorized', { message: message });
 });
 
-// Placeholder route for mentor dashboard
+// Placeholder route for mentor dashboard (redirect to /mentor)
 router.get('/mentor-dashboard', function(req, res, next) {
-  res.render('mentor-dashboard', { title: 'Mentor Dashboard' });
+  res.redirect('/mentor');
 });
 
 // Error handling middleware
@@ -44,7 +113,4 @@ router.use((err, req, res, next) => {
   res.status(500).json({ error: 'Something went wrong!' });
 });
 
-router.get('/log-meeting', function(req, res, next) {
-  res.render('log-meeting'); 
-});
 module.exports = router;

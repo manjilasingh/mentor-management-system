@@ -1,7 +1,34 @@
-<body class="page-section" id="info-form">
+<body class="page-section" id="welcome">
     <div class="container px-4 px-lg-5">
         <h2 class="text-center mt-0">Welcome</h2>
         <hr class="divider" />
         
+        <% if (typeof layout !== 'undefined' && layout === 'layouts/mentor') { %>
+            <!-- Mentor welcome content -->
+            <div class="row gx-4 gx-lg-5 justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <p class="text-muted mb-5">
+                        Welcome to the CS Mentor Hub! As a mentor, you play a crucial role in guiding students through their academic journey.
+                    </p>
+                    <p class="text-muted mb-5">
+                        Use the navigation menu to access different sections of the mentor portal. You can view all students, manage your assigned mentees, and more.
+                    </p>
+                    <a class="btn btn-primary btn-xl" href="/mentor">Go to Dashboard</a>
+                </div>
+            </div>
+        <% } else { %>
+            <!-- Student welcome content -->
+            <div class="row gx-4 gx-lg-5 justify-content-center">
+                <div class="col-lg-8 text-center">
+                    <p class="text-muted mb-5">
+                        Welcome to the CS Mentor Hub! This platform connects you with mentors who can guide you through your academic journey.
+                    </p>
+                    <p class="text-muted mb-5">
+                        Use the navigation menu to access different sections of the student portal. You can find your mentor, schedule meetings, and more.
+                    </p>
+                    <a class="btn btn-primary btn-xl" href="/student">Go to Dashboard</a>
+                </div>
+            </div>
+        <% } %>
     </div>
 </body>

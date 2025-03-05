@@ -1,6 +1,6 @@
 from django.contrib import admin
 from django.urls import path, include
-from .views import StudentListView, MentorListView, MentorByStudentView, AddInterestFormView, AddMeetingView
+from .views import StudentListView, MentorListView, MentorByStudentView, AddInterestFormView, AddMeetingView, StudentInterestFormView
 
 urlpatterns = [
     path('admin/', admin.site.urls),
@@ -10,5 +10,6 @@ urlpatterns = [
     path('authapp/', include('authapp.urls')),
     path('api/interest_form/add_interest_form/', AddInterestFormView.as_view(), name='add_interest_form'),
     path('api/meeting/add/', AddMeetingView.as_view(), name='add_meeting'),
+    path('api/student/<int:student_id>/interest_form/', StudentInterestFormView.as_view(), name='student-interest-form'),
 ]
 

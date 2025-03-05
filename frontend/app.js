@@ -89,6 +89,17 @@ app.use(requireAuth);
 // Apply role check middleware after authentication
 app.use(checkUserRole);
 
+// Middleware to select the appropriate layout based on the URL
+app.use((req, res, next) => {
+  // Set the layout based on the URL path
+  if (req.path.startsWith('/mentor')) {
+    app.set('layout', 'layouts/mentor');
+  } else {
+    app.set('layout', 'layouts/main');
+  }
+  next();
+});
+
 // Mount routers
 app.use('/', indexRouter);
 app.use('/users', usersRouter);

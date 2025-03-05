@@ -76,16 +76,16 @@ def microsoft_callback(request):
             student = cursor.fetchone()
             
             if student:
-                # Redirect students to the main application
-                return redirect('http://localhost:3000/')
+                # Redirect students to the student dashboard
+                return redirect('http://localhost:3000/student')
             
             # Check if the email is in the mentors table
             cursor.execute("SELECT id FROM mentors WHERE email = %s", [email])
             mentor = cursor.fetchone()
             
             if mentor:
-                # Redirect mentors to the mentor dashboard
-                return redirect('http://localhost:3000/mentor-dashboard')
+                # Redirect mentors to the getting-started page
+                return redirect('http://localhost:3000/mentor/getting-started')
             
             # If not found in either table, redirect to unauthorized page
             return redirect('http://localhost:3000/unauthorized?message=Please contact Dr. Anderson')

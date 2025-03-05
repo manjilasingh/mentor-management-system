@@ -182,3 +182,39 @@ class AddMeetingView(APIView):
             meeting_id = cursor.fetchone()[0]
         
         return JsonResponse({"message": "Meeting added successfully", "meeting_id": meeting_id})
+
+@method_decorator(csrf_exempt, name='dispatch')
+class StudentInterestFormView(APIView):
+    def get(self, request, student_id):
+        try:
+            with connection.cursor() as cursor:
+                # Query to get the interest form for the given student ID
+                cursor.execute("""
+                    SELECT if.id, if.form_date, if.cwid, if.preferred_name, if.email, 
+                           if.major, if.minor, if.notes_for_mentor, if.research_areas
+                    FROM interest_form if
+                    JOIN mentorships ms ON if.mentorship_id = ms.id
+                    WHERE ms.student_id = %s
+                    ORDER BY if.form_date DESC
+                    LIMIT 1
+                """, [student_id])
+                form = cursor.fetchone()
+            
+            if form:
+                response_data = {
+                    "id": form[0],
+                    "form_date": form[1],
+                    "cwid": form[2],
+                    "preferred_name": form[3],
+                    "email": form[4],
+                    "major": form[5],
+                    "minor": form[6],
+                    "notes_for_mentor": form[7],
+                    "research_areas": form[8]
+                }
+            else:
+                response_data = {"error": "Interest form not found for the given student ID"}
+
+            return JsonResponse(response_data)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)

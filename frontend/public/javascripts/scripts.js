@@ -93,7 +93,13 @@ document.getElementById("info-form").addEventListener("submit", async (e) => {
         if (response.ok) {
             // alert("Interest Form added successfully!");
             // modal.style.display = "none";
-            window.location.replace("http://localhost:3000/");
+            
+            // Check if we're on a mentor path
+            if (window.location.pathname.startsWith('/mentor')) {
+                window.location.replace("http://localhost:3000/mentor/getting-started");
+            } else {
+                window.location.replace("http://localhost:3000/student");
+            }
         } else {
             const err = await response.json();
             alert("Error: " + (err.error || "Unknown error."));

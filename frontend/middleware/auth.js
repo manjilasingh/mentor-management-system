@@ -105,7 +105,7 @@ const requireAuth = async (req, res, next) => {
  */
 const checkUserRole = async (req, res, next) => {
   try {
-    // Skip role check for public paths and authentication-related paths
+    // Define paths that should be accessible without role check
     const publicPaths = [
       '/login',
       '/logout',
@@ -134,66 +134,40 @@ const checkUserRole = async (req, res, next) => {
       return next();
     }
     
-    // Check user role with the backend
-    try {
-      // Use backend service name instead of localhost for container communication
-      const backendUrl = 'http://backend:8000/authapp/api/check-user-role/';
-      
-      const response = await fetch(backendUrl, {
-        headers: {
-          cookie: req.headers.cookie || ''
-        },
-        credentials: 'include',
-        timeout: 3000
-      });
-      
-      if (response.ok) {
-        const data = await response.json();
-        
-        // Store the user role in the request object for use in routes
-        req.userRole = data.role;
-        
-        // Handle different roles
-        if (data.role === 'student') {
-          // Allow students to access student pages
-          return next();
-        } else if (data.role === 'mentor') {
-          // For now, redirect mentors to a placeholder page
-          // This will be replaced with actual mentor dashboard later
-          if (!req.path.startsWith('/mentor-dashboard')) {
-            return res.redirect('/mentor-dashboard');
-          }
-          return next();
-        } else if (data.role === 'unauthorized') {
-          // Redirect unauthorized users to an error page
-          return res.redirect('/unauthorized?message=' + encodeURIComponent(data.message || 'Please contact Dr. Anderson'));
-        }
-      }
-      
-      // If we couldn't determine the role, redirect to login
-      return res.redirect('/login');
-      
-    } catch (fetchError) {
-      console.error('Error checking user role:', fetchError);
-      // If there's an error checking the role, still allow access to public paths
-      if (isPublicPath) {
-        return next();
-      }
-      
-      // For OAuth callback paths, allow access even if there's an error
-      if (req.path.includes('/microsoft/callback') || 
-          req.query.code || 
-          req.query.state || 
-          req.query.session_state) {
-        return next();
-      }
-      
-      // For non-public paths, redirect to login page if there's an error
+    // Check if the user is logged in
+    const response = await fetch('http://localhost:8000/authapp/api/check-user-role/', {
+      credentials: 'include',
+    });
+
+    if (!response.ok) {
       return res.redirect('/login');
     }
+
+    const data = await response.json();
+    
+    // If the user is a mentor, redirect to mentor routes
+    if (data.role === 'mentor') {
+      // Check if they're already on a mentor route to avoid redirect loops
+      if (!req.originalUrl.startsWith('/mentor')) {
+        return res.redirect('/mentor/getting-started');
+      }
+      // If they're at the root mentor path, redirect to getting-started
+      else if (req.originalUrl === '/mentor') {
+        return res.redirect('/mentor/getting-started');
+      }
+    } 
+    // If the user is a student, redirect to student routes
+    else if (data.role === 'student') {
+      // Check if they're already on a student route to avoid redirect loops
+      if (!req.originalUrl.startsWith('/student')) {
+        return res.redirect('/student');
+      }
+    }
+    
+    next();
   } catch (error) {
-    console.error('Role check middleware error:', error);
-    return res.redirect('/login');
+    console.error('Error checking user role:', error);
+    next();
   }
 };
 
