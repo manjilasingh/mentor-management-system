@@ -9,7 +9,7 @@
             <div class="col-md-8 mx-auto">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, or mentor...">
+                    <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, mentor, notes, major, minor, or research areas...">
                     <button class="btn btn-outline-secondary" type="button" id="clear-search">
                         <i class="bi bi-x-lg"></i>
                     </button>
@@ -65,10 +65,10 @@
                                 <p id="student-research-areas"></p>
                             </div>
                         </div>
-                        <div class="row">
+                        <div class="row mb-3">
                             <div class="col-12">
                                 <h6>Mentor Notes</h6>
-                                <p id="student-notes"></p>
+                                <div id="student-mentor-notes" class="p-3 bg-light rounded"></div>
                             </div>
                         </div>
                     </div>
@@ -164,12 +164,54 @@
                     mentorClass = 'text-success';
                 }
 
-                // Store student with mentor info for filtering
+                // Fetch student interest form to get mentor notes and other interest form data
+                let mentorNotes = 'No notes available';
+                let preferredName = '';
+                let major = '';
+                let minor = '';
+                let researchAreas = [];
+                
+                try {
+                    const interestForm = await fetchStudentInterestForm(student.id);
+                    if (interestForm) {
+                        if (interestForm.mentor_notes) {
+                            mentorNotes = interestForm.mentor_notes;
+                        }
+                        preferredName = interestForm.preferred_name || '';
+                        major = interestForm.major || '';
+                        minor = interestForm.minor || '';
+                        
+                        // Process research areas
+                        if (interestForm.research_areas) {
+                            try {
+                                // Try to parse as JSON if it's a string
+                                if (typeof interestForm.research_areas === 'string') {
+                                    researchAreas = JSON.parse(interestForm.research_areas);
+                                } else {
+                                    // If it's already an object
+                                    researchAreas = interestForm.research_areas;
+                                }
+                            } catch (e) {
+                                // If parsing fails, just use as is
+                                researchAreas = interestForm.research_areas;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error(`Error fetching interest form data for student ${student.id}:`, error);
+                }
+
+                // Store student with mentor info and interest form data for filtering
                 allStudentsWithMentors.push({
                     ...student,
                     mentorName,
                     mentorDisplay,
-                    mentorClass
+                    mentorClass,
+                    mentorNotes,
+                    preferredName,
+                    major,
+                    minor,
+                    researchAreas
                 });
 
                 // Create student card
@@ -219,6 +261,9 @@
             const student = allStudentsWithMentors.find(s => s.id === studentId);
             if (student) {
                 modalTitle.textContent = `${student.Name || 'Student'} Details`;
+                
+                // Display mentor notes from our cached data
+                document.getElementById('student-mentor-notes').textContent = student.mentorNotes || 'No notes available';
             } else {
                 modalTitle.textContent = 'Student Details';
             }
@@ -260,9 +305,6 @@
                 }
                 document.getElementById('student-research-areas').textContent = researchAreas;
                 
-                // Mentor Notes
-                document.getElementById('student-notes').textContent = interestForm.mentor_notes || 'N/A';
-                
             } catch (error) {
                 // Hide loading, show error
                 loadingElement.style.display = 'none';
@@ -291,8 +333,32 @@
                 const nameMatch = (student.Name || '').toLowerCase().includes(searchTerm);
                 const emailMatch = (student.email || '').toLowerCase().includes(searchTerm);
                 const mentorMatch = (student.mentorName || '').toLowerCase().includes(searchTerm);
+                const notesMatch = (student.mentorNotes || '').toLowerCase().includes(searchTerm);
                 
-                if (nameMatch || emailMatch || mentorMatch) {
+                // Interest form fields matching
+                const preferredNameMatch = (student.preferredName || '').toLowerCase().includes(searchTerm);
+                const majorMatch = (student.major || '').toLowerCase().includes(searchTerm);
+                const minorMatch = (student.minor || '').toLowerCase().includes(searchTerm);
+                
+                // Research areas matching
+                let researchAreasMatch = false;
+                if (student.researchAreas) {
+                    // Handle different formats of research areas
+                    if (Array.isArray(student.researchAreas)) {
+                        researchAreasMatch = student.researchAreas.some(area => 
+                            area.toLowerCase().includes(searchTerm)
+                        );
+                    } else if (typeof student.researchAreas === 'object') {
+                        researchAreasMatch = Object.values(student.researchAreas).some(area => 
+                            area.toLowerCase().includes(searchTerm)
+                        );
+                    } else if (typeof student.researchAreas === 'string') {
+                        researchAreasMatch = student.researchAreas.toLowerCase().includes(searchTerm);
+                    }
+                }
+                
+                if (nameMatch || emailMatch || mentorMatch || notesMatch || 
+                    preferredNameMatch || majorMatch || minorMatch || researchAreasMatch) {
                     card.style.display = 'block';
                 } else {
                     card.style.display = 'none';
@@ -352,6 +418,14 @@
                         box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
                         transform: translateY(-2px);
                         transition: all 0.2s ease-in-out;
+                    }
+                    .mentor-notes {
+                        max-height: 100px;
+                        overflow-y: auto;
+                        font-size: 0.9rem;
+                        padding: 8px;
+                        background-color: #f8f9fa;
+                        border-radius: 4px;
                     }
                 </style>
             `);
