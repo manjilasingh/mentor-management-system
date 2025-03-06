@@ -8,16 +8,27 @@ from django.db import IntegrityError
 import json
 from django.shortcuts import render
 from django.http import HttpResponse
-from .forms import InterestForm
-from datetime import date
+from datetime import datetime
 from django.shortcuts import redirect
 
 class StudentListView(APIView):
     def get(self, request):
         with connection.cursor() as cursor:
-            # Include the email field in the SELECT query
-            cursor.execute("SELECT id, Name, email FROM Students")
-            students = [{"id": row[0], "Name": row[1], "email": row[2]} for row in cursor.fetchall()]
+            # Include all student fields in the SELECT query
+            cursor.execute("SELECT id, name, email, cwid, preferred_name, major, minor, interest FROM Students")
+            students = [
+                {
+                    "id": row[0], 
+                    "name": row[1], 
+                    "email": row[2], 
+                    "cwid": row[3],
+                    "preferred_name": row[4],
+                    "major": row[5],
+                    "minor": row[6],
+                    "interest": row[7]
+                } 
+                for row in cursor.fetchall()
+            ]
         return JsonResponse(students, safe=False)
 
 class MentorListView(APIView):
@@ -30,7 +41,6 @@ class MentorListView(APIView):
 class MentorByStudentView(APIView):
     def get(self, request, student_id):
         with connection.cursor() as cursor:
-            # Query to get the mentor's information for the given student ID
             cursor.execute("""
                 SELECT m.id, m.name, m.photo, m.title, m.research_areas, m.office, m.office_hours, m.title, m.phone, m.email
                 FROM mentorships ms
@@ -38,14 +48,12 @@ class MentorByStudentView(APIView):
                 WHERE ms.student_id = %s
             """, [student_id])
             mentor = cursor.fetchone()
-        
-        if mentor:
-            response_data = {"id": mentor[0], "name": mentor[1]}
-            response_data = {"id": mentor[0], "name": mentor[1], "photo": mentor[2], "title": mentor[3], "research_areas": mentor[4], "office": mentor[5], "office_hours": mentor[6], "title": mentor[7], "phone": mentor[8], "email": mentor[9]}
-        else:
-            response_data = {"error": "Mentor not found for the given student ID"}
-
-        return JsonResponse(response_data)
+            
+            if mentor:
+                response_data = {"id": mentor[0], "name": mentor[1], "photo": mentor[2], "title": mentor[3], "research_areas": mentor[4], "office": mentor[5], "office_hours": mentor[6], "title": mentor[7], "phone": mentor[8], "email": mentor[9]}
+                return Response(response_data)
+            else:
+                return Response({"error": "No mentor found for this student"}, status=404)
 
 class MentorListView(APIView):
     def get(self, request):
@@ -65,226 +73,164 @@ class MentorListView(APIView):
         return JsonResponse(mentors, safe=False)
 
 @method_decorator(csrf_exempt, name='dispatch')
-class AddInterestFormView(APIView):
+class AddMeetingLogView(APIView):
     def post(self, request):
         try:
-            # data = json.loads(request.body)
-            # meeting_date = data.get('meeting_date')
-            # notes = data.get('notes')
             data = json.loads(request.body)
-            cwid = data.get('cwid')
-            preferred_name = data.get('preferredName')
-            email = data.get('email')
-            major = data.get('primaryMajor')
-            minor = data.get('minor')
-            mentor_notes = data.get('about')
-            raw_research_areas = data.get('interests')
-            rawDate = date.today()
-            form_date = rawDate.strftime("%Y-%m-%d")
-            raw_research_areas = raw_research_areas.replace("'", '"')
-            research_areas = "{" + raw_research_areas + "}"
+            mentorship_id = data.get('mentorship_id')
+            discussion = data.get('discussion')
+            mentor_notes = data.get('mentor_notes')
+            meeting_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         except Exception as e:
             return JsonResponse({"error": "Invalid data format."}, status=400)
-        # Ensure user is logged in (similar to get_mentor_details)
+        
+        # Ensure user is logged in
         user = request.session.get('user')
         if not user:
             return JsonResponse({"error": "Not logged in."}, status=401)
-        #email = user['email']
-
-        #OLD CODE vvv
-        #if request.method == 'POST':
-         #   form = InterestForm(request.POST)
-          #  if form.is_valid():
-            #a = 1
-            #if a is 1:
-                # Process the valid data
-                # cwid = form.cleaned_data['cwid']
-                # preferred_name = form.cleaned_data['preferredName']
-                # email = form.cleaned_data['email']
-                # major = form.cleaned_data['primaryMajor']
-                # minor = form.cleaned_data['minor']
-                # notes_for_mentor = form.cleaned_data['about']
-                # raw_research_areas = form.cleaned_data['interests']
-                # rawDate = date.today()
-                # form_date = rawDate.strftime("%Y-%m-%d")
-                # raw_research_areas = raw_research_areas.replace("'", '"')
-                # research_areas = "{" + raw_research_areas + "}"
-
-        with connection.cursor() as findStudentCursor:
-            findStudentCursor.execute("""
-                SELECT st.id 
-                FROM students st
-                WHERE st.email = %s
-            """, [email])
-            student_id = findStudentCursor.fetchone()[0]
-
-        with connection.cursor() as findMentorshipCursor:
-            findMentorshipCursor.execute("""
-                SELECT ms.id 
-                FROM mentorships ms
-                WHERE ms.student_id = %s
-            """, [student_id])
-            mentorship_id = findMentorshipCursor.fetchone()[0]
                 
-        # ... save to database or perform other actions
+        # Save to database
         with connection.cursor() as cursor:
             cursor.execute("""
-                INSERT INTO interest_form (mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas)
-                VALUES ('%s', %s, %s, %s, %s, %s, %s, %s, %s) RETURNING id
-            """, [mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas])
-            form_id = cursor.fetchone()[0]
-        #return HttpResponse("Data submitted successfully!")
-        # return redirect('http://localhost:3000')
-        return JsonResponse({"message": "Meeting added successfully", "form_id": form_id})
-            # else:
-            #     # Handle form errors
-            #     return HttpResponse("Form is invalid.")
-        # else:
-        #   return HttpResponse("Method not allowed")
+                INSERT INTO meeting_log (mentorship_id, meeting_date, discussion, mentor_notes)
+                VALUES (%s, %s, %s, %s) RETURNING id
+            """, [mentorship_id, meeting_date, discussion, mentor_notes])
+            meeting_id = cursor.fetchone()[0]
+        
+        return JsonResponse({"message": "Meeting log added successfully", "meeting_id": meeting_id})
         
 @method_decorator(csrf_exempt, name='dispatch')
-class StudentInterestFormView(APIView):
+class StudentDetailsView(APIView):
     def get(self, request, student_id):
-        try:
-            with connection.cursor() as cursor:
-                # Query to get the interest form for the given student ID
-                cursor.execute("""
-                    SELECT if.id, if.form_date, if.cwid, if.preferred_name, if.email, 
-                           if.major, if.minor, if.mentor_notes, if.research_areas
-                    FROM interest_form if
-                    JOIN mentorships ms ON if.mentorship_id = ms.id
-                    WHERE ms.student_id = %s
-                    ORDER BY if.form_date DESC
-                    LIMIT 1
-                """, [student_id])
-                form = cursor.fetchone()
+        with connection.cursor() as cursor:
+            cursor.execute("""
+                SELECT s.id, s.name, s.email, s.cwid, s.preferred_name, s.major, s.minor, s.interest
+                FROM students s
+                WHERE s.id = %s
+            """, [student_id])
+            student = cursor.fetchone()
             
-            if form:
-                response_data = {
-                    "id": form[0],
-                    "form_date": form[1],
-                    "cwid": form[2],
-                    "preferred_name": form[3],
-                    "email": form[4],
-                    "major": form[5],
-                    "minor": form[6],
-                    "mentor_notes": form[7],
-                    "research_areas": form[8]
+            if student:
+                student_data = {
+                    "id": student[0],
+                    "name": student[1],
+                    "email": student[2],
+                    "cwid": student[3],
+                    "preferred_name": student[4],
+                    "major": student[5],
+                    "minor": student[6],
+                    "interest": student[7]
                 }
+                return Response(student_data)
             else:
-                response_data = {"error": "Interest form not found for the given student ID"}
-
-            return JsonResponse(response_data)
-        except Exception as e:
-            return JsonResponse({"error": str(e)}, status=500)
-            
+                return Response({"error": "Student not found"}, status=404)
+                
     def post(self, request, student_id):
         try:
-            # Get the data from the request
             data = json.loads(request.body)
             preferred_name = data.get('preferred_name', '')
-            email = data.get('email', '')
             major = data.get('major', '')
             minor = data.get('minor', '')
-            research_areas = data.get('research_areas', '')
+            interest = data.get('interest', '')
             
-            # Format research_areas as a PostgreSQL array
-            # If it's a comma-separated string, convert it to a proper PostgreSQL array format
-            if research_areas and isinstance(research_areas, str):
+            # Format interest as a PostgreSQL array
+            if interest and isinstance(interest, str):
                 # Split by comma, trim whitespace, and filter out empty strings
-                areas_list = [area.strip() for area in research_areas.split(',') if area.strip()]
+                areas_list = [area.strip() for area in interest.split(',') if area.strip()]
                 # Format as PostgreSQL array literal
-                research_areas = '{' + ','.join(f'"{area}"' for area in areas_list) + '}'
+                interest = '{' + ','.join(f'"{area}"' for area in areas_list) + '}'
             
-            # First, get the interest form ID for this student
+            # Update the student record
             with connection.cursor() as cursor:
                 cursor.execute("""
-                    SELECT if.id
-                    FROM interest_form if
-                    JOIN mentorships ms ON if.mentorship_id = ms.id
-                    WHERE ms.student_id = %s
-                    ORDER BY if.form_date DESC
-                    LIMIT 1
-                """, [student_id])
-                result = cursor.fetchone()
-                
-                if not result:
-                    return JsonResponse({"error": "Interest form not found for the given student ID"}, status=404)
-                
-                form_id = result[0]
-                
-                # Update the interest form
-                cursor.execute("""
-                    UPDATE interest_form
+                    UPDATE students
                     SET preferred_name = %s,
-                        email = %s,
                         major = %s,
                         minor = %s,
-                        research_areas = %s
+                        interest = %s
                     WHERE id = %s
-                """, [preferred_name, email, major, minor, research_areas, form_id])
+                """, [preferred_name, major, minor, interest, student_id])
                 
-            return JsonResponse({"success": True, "message": "Interest form updated successfully"})
+            return JsonResponse({"success": True, "message": "Student details updated successfully"})
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
 
 @method_decorator(csrf_exempt, name='dispatch')
-class UpdateMentorNotesView(APIView):
-    def post(self, request, student_id):
+class MeetingLogListView(APIView):
+    def get(self, request, mentorship_id):
+        try:
+            with connection.cursor() as cursor:
+                # Query to get all meeting logs for a mentorship
+                cursor.execute("""
+                    SELECT id, meeting_date, discussion, mentor_notes
+                    FROM meeting_log
+                    WHERE mentorship_id = %s
+                    ORDER BY meeting_date DESC
+                """, [mentorship_id])
+                meetings = [
+                    {
+                        "id": row[0],
+                        "meeting_date": row[1],
+                        "discussion": row[2],
+                        "mentor_notes": row[3]
+                    }
+                    for row in cursor.fetchall()
+                ]
+            
+            return JsonResponse(meetings, safe=False)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class UpdateMeetingLogView(APIView):
+    def post(self, request, meeting_id):
         try:
             # Parse JSON data
             data = json.loads(request.body)
+            discussion = data.get('discussion')
             mentor_notes = data.get('mentor_notes')
             
-            if not mentor_notes:
-                return JsonResponse({"error": "Mentor notes are required."}, status=400)
+            if not mentor_notes and not discussion:
+                return JsonResponse({"error": "Discussion or mentor notes are required."}, status=400)
             
             # Ensure user is logged in
             user = request.session.get('user')
             if not user:
                 return JsonResponse({"error": "Not logged in."}, status=401)
             
-            mentor_email = user['email']
-            
-            # Find the mentorship record for this student
+            # Update the meeting log
             with connection.cursor() as cursor:
-                # First verify that the logged-in mentor is actually the mentor for this student
                 cursor.execute("""
-                    SELECT ms.id 
-                    FROM mentorships ms
-                    JOIN mentors m ON ms.faculty_id = m.id
-                    WHERE ms.student_id = %s AND m.email = %s
-                """, [student_id, mentor_email])
-                
-                mentorship = cursor.fetchone()
-                if not mentorship:
-                    return JsonResponse({"error": "You are not authorized to update notes for this student."}, status=403)
-                
-                mentorship_id = mentorship[0]
-                
-                # Get the latest interest form for this mentorship
-                cursor.execute("""
-                    SELECT id 
-                    FROM interest_form 
-                    WHERE mentorship_id = %s 
-                    ORDER BY form_date DESC 
-                    LIMIT 1
-                """, [mentorship_id])
-                
-                interest_form = cursor.fetchone()
-                if not interest_form:
-                    return JsonResponse({"error": "No interest form found for this student."}, status=404)
-                
-                interest_form_id = interest_form[0]
-                
-                # Update the mentor notes in the interest form
-                cursor.execute("""
-                    UPDATE interest_form 
-                    SET mentor_notes = %s 
+                    UPDATE meeting_log
+                    SET discussion = COALESCE(%s, discussion),
+                        mentor_notes = COALESCE(%s, mentor_notes)
                     WHERE id = %s
-                """, [mentor_notes, interest_form_id])
+                """, [discussion, mentor_notes, meeting_id])
                 
-            return JsonResponse({"message": "Mentor notes updated successfully"})
+            return JsonResponse({"success": True, "message": "Meeting log updated successfully"})
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class StudentMentorshipView(APIView):
+    def get(self, request, student_id):
+        try:
+            with connection.cursor() as cursor:
+                # Query to get the mentorship ID for the given student ID
+                cursor.execute("""
+                    SELECT id
+                    FROM mentorships
+                    WHERE student_id = %s
+                """, [student_id])
+                mentorship = cursor.fetchone()
             
+            if mentorship:
+                response_data = {
+                    "id": mentorship[0]
+                }
+            else:
+                response_data = {"error": "Mentorship not found for the given student ID"}
+
+            return JsonResponse(response_data)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)

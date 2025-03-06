@@ -1,15 +1,21 @@
 from django.contrib import admin
 from django.urls import path, include
-from .views import StudentListView, MentorListView, MentorByStudentView, AddInterestFormView, StudentInterestFormView, UpdateMentorNotesView
+from .views import (
+    StudentListView, MentorListView, MentorByStudentView, 
+    StudentDetailsView, MeetingLogListView, AddMeetingLogView, 
+    UpdateMeetingLogView, StudentMentorshipView
+)
 
 urlpatterns = [
     path('admin/', admin.site.urls),
     path('api/students/', StudentListView.as_view(), name='student-list'),
     path('api/mentors/', MentorListView.as_view(), name='mentor-list'),
-    path('api/student/<int:student_id>/mentor/', MentorByStudentView.as_view(), name='student-mentor'),
+    path('api/student/<int:student_id>/mentor/', MentorByStudentView.as_view(), name='mentor-by-student'),
+    path('api/student/<int:student_id>/details/', StudentDetailsView.as_view(), name='student-details'),
+    path('api/student/<int:student_id>/mentorship/', StudentMentorshipView.as_view(), name='student-mentorship'),
+    path('api/mentorship/<int:mentorship_id>/meetings/', MeetingLogListView.as_view(), name='meeting-log-list'),
+    path('api/meeting/add/', AddMeetingLogView.as_view(), name='add-meeting-log'),
+    path('api/meeting/<int:meeting_id>/update/', UpdateMeetingLogView.as_view(), name='update-meeting-log'),
     path('authapp/', include('authapp.urls')),
-    path('api/interest_form/add_interest_form/', AddInterestFormView.as_view(), name='add_interest_form'),
-    path('api/student/<int:student_id>/interest_form/', StudentInterestFormView.as_view(), name='student-interest-form'),
-    path('api/student/<int:student_id>/update_mentor_notes/', UpdateMentorNotesView.as_view(), name='update-mentor-notes'),
 ]
 

@@ -9,7 +9,7 @@
             <div class="col-md-8 mx-auto">
                 <div class="input-group">
                     <span class="input-group-text"><i class="bi bi-search"></i></span>
-                    <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, mentor, notes, major, minor, or research areas...">
+                    <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, mentor, major, minor, or Interests...">
                     <button class="btn btn-outline-secondary" type="button" id="clear-search">
                         <i class="bi bi-x-lg"></i>
                     </button>
@@ -61,15 +61,34 @@
                         </div>
                         <div class="row mb-3">
                             <div class="col-12">
-                                <h6>Research Areas</h6>
+                                <h6>Interests</h6>
                                 <p id="student-research-areas"></p>
                             </div>
                         </div>
+                        
+                        <!-- Meeting Logs Section -->
                         <div class="row mb-3">
                             <div class="col-12">
-                                <h6>Mentor Notes</h6>
-                                <div id="mentor-notes-container" class="p-3 bg-light rounded">
-                                    <div id="mentor-notes-display"></div>
+                                <h6 class="mb-3">Meeting Logs</h6>
+                                <div id="meeting-logs-container" class="p-3 bg-light rounded">
+                                    <!-- Loading spinner for meeting logs -->
+                                    <div id="meeting-logs-loading" class="text-center py-2">
+                                        <div class="spinner-border spinner-border-sm text-primary" role="status">
+                                            <span class="visually-hidden">Loading...</span>
+                                        </div>
+                                        <p class="mt-2 mb-0">Loading meeting logs...</p>
+                                    </div>
+                                    
+                                    <!-- Meeting logs list -->
+                                    <div id="meeting-logs-list"></div>
+                                    
+                                    <!-- No meetings message -->
+                                    <p id="no-meetings-message" class="text-muted" style="display: none;">No meeting logs found for this student.</p>
+                                    
+                                    <!-- Meeting logs error -->
+                                    <div id="meeting-logs-error" class="alert alert-danger" style="display: none;">
+                                        <p class="mb-0">Failed to load meeting logs.</p>
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -77,7 +96,7 @@
                     
                     <!-- Error message -->
                     <div id="modal-error" class="alert alert-danger" style="display: none;">
-                        <p class="mb-0">Failed to load student details. The student may not have submitted an interest form yet.</p>
+                        <p class="mb-0">Failed to load student details. Please try again later.</p>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -122,13 +141,41 @@
         // Function to fetch a student's interest form
         async function fetchStudentInterestForm(studentId) {
             try {
-                const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+                const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`);
                 if (!response.ok) {
-                    throw new Error('Failed to fetch interest form');
+                    throw new Error('Failed to fetch student details');
                 }
                 return await response.json();
             } catch (error) {
-                console.error(`Error fetching interest form for student ${studentId}:`, error);
+                console.error(`Error fetching student details for student ${studentId}:`, error);
+                throw error;
+            }
+        }
+
+        // Function to fetch a student's mentorship ID
+        async function fetchStudentMentorship(studentId) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentorship/`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch mentorship');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching mentorship for student ${studentId}:`, error);
+                throw error;
+            }
+        }
+
+        // Function to fetch meeting logs for a mentorship
+        async function fetchMeetingLogs(mentorshipId) {
+            try {
+                const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`);
+                if (!response.ok) {
+                    throw new Error('Failed to fetch meeting logs');
+                }
+                return await response.json();
+            } catch (error) {
+                console.error(`Error fetching meeting logs for mentorship ${mentorshipId}:`, error);
                 throw error;
             }
         }
@@ -167,7 +214,6 @@
                 }
 
                 // Fetch student interest form to get mentor notes and other interest form data
-                let mentorNotes = 'No notes available';
                 let preferredName = '';
                 let major = '';
                 let minor = '';
@@ -176,31 +222,28 @@
                 try {
                     const interestForm = await fetchStudentInterestForm(student.id);
                     if (interestForm) {
-                        if (interestForm.mentor_notes) {
-                            mentorNotes = interestForm.mentor_notes;
-                        }
                         preferredName = interestForm.preferred_name || '';
                         major = interestForm.major || '';
                         minor = interestForm.minor || '';
                         
-                        // Process research areas
-                        if (interestForm.research_areas) {
+                        // Process Interests
+                        if (interestForm.interest) {
                             try {
                                 // Try to parse as JSON if it's a string
-                                if (typeof interestForm.research_areas === 'string') {
-                                    researchAreas = JSON.parse(interestForm.research_areas);
+                                if (typeof interestForm.interest === 'string') {
+                                    researchAreas = JSON.parse(interestForm.interest);
                                 } else {
                                     // If it's already an object
-                                    researchAreas = interestForm.research_areas;
+                                    researchAreas = interestForm.interest;
                                 }
                             } catch (e) {
                                 // If parsing fails, just use as is
-                                researchAreas = interestForm.research_areas;
+                                researchAreas = interestForm.interest;
                             }
                         }
                     }
                 } catch (error) {
-                    console.error(`Error fetching interest form data for student ${student.id}:`, error);
+                    console.error(`Error fetching student details for student ${student.id}:`, error);
                 }
 
                 // Store student with mentor info and interest form data for filtering
@@ -209,7 +252,6 @@
                     mentorName,
                     mentorDisplay,
                     mentorClass,
-                    mentorNotes,
                     preferredName,
                     major,
                     minor,
@@ -223,7 +265,7 @@
                 studentCard.innerHTML = `
                     <div class="card h-100 shadow-sm cursor-pointer">
                         <div class="card-body">
-                            <h5 class="card-title">${student.Name || 'Unknown'}</h5>
+                            <h5 class="card-title">${student.name || 'Unknown'}</h5>
                             <p class="card-text">
                                 <i class="bi bi-envelope me-2"></i>
                                 <a href="mailto:${student.email}" class="text-decoration-none">${student.email}</a>
@@ -259,13 +301,16 @@
             contentElement.style.display = 'none';
             errorElement.style.display = 'none';
             
+            // Reset meeting logs section
+            document.getElementById('meeting-logs-loading').style.display = 'block';
+            document.getElementById('meeting-logs-list').innerHTML = '';
+            document.getElementById('no-meetings-message').style.display = 'none';
+            document.getElementById('meeting-logs-error').style.display = 'none';
+            
             // Find student in our array
             const student = allStudentsWithMentors.find(s => s.id === studentId);
             if (student) {
-                modalTitle.textContent = `${student.Name || 'Student'} Details`;
-                
-                // Display mentor notes from our cached data
-                document.getElementById('mentor-notes-display').textContent = student.mentorNotes || 'No notes available';
+                modalTitle.textContent = `${student.name || 'Student'} Details`;
             } else {
                 modalTitle.textContent = 'Student Details';
             }
@@ -284,28 +329,94 @@
                 // Populate modal with data
                 document.getElementById('student-preferred-name').textContent = interestForm.preferred_name || 'N/A';
                 document.getElementById('student-email').textContent = interestForm.email || 'N/A';
-                document.getElementById('student-form-date').textContent = interestForm.form_date || 'N/A';
+                document.getElementById('student-form-date').textContent = 'N/A';
                 document.getElementById('student-major').textContent = interestForm.major || 'N/A';
                 document.getElementById('student-minor').textContent = interestForm.minor || 'N/A';
                 
-                // Format research areas (assuming it's a JSON string)
+                // Format Interests (assuming it's a JSON string)
                 let researchAreas = 'N/A';
-                if (interestForm.research_areas) {
+                if (interestForm.interest) {
                     try {
                         // Try to parse as JSON if it's a string
-                        if (typeof interestForm.research_areas === 'string') {
-                            const areas = JSON.parse(interestForm.research_areas);
-                            researchAreas = Object.values(areas).join(', ');
+                        if (typeof interestForm.interest === 'string') {
+                            const areas = JSON.parse(interestForm.interest);
+                            researchAreas = areas.join(', ');
                         } else {
-                            // If it's already an object
-                            researchAreas = Object.values(interestForm.research_areas).join(', ');
+                            // If it's already an array
+                            researchAreas = Object.values(interestForm.interest).join(', ');
                         }
                     } catch (e) {
-                        // If parsing fails, just display as is
-                        researchAreas = interestForm.research_areas;
+                        // If parsing fails, just use as is
+                        researchAreas = interestForm.interest;
                     }
                 }
                 document.getElementById('student-research-areas').textContent = researchAreas;
+                
+                // Fetch and display meeting logs
+                try {
+                    // Get the mentorship ID for this student
+                    const mentorship = await fetchStudentMentorship(studentId);
+                    if (mentorship && mentorship.id) {
+                        // Fetch meeting logs for this mentorship
+                        const meetingLogs = await fetchMeetingLogs(mentorship.id);
+                        
+                        // Hide loading
+                        document.getElementById('meeting-logs-loading').style.display = 'none';
+                        
+                        // Display meeting logs
+                        if (meetingLogs && meetingLogs.length > 0) {
+                            const meetingLogsContainer = document.getElementById('meeting-logs-list');
+                            meetingLogsContainer.innerHTML = '';
+                            
+                            // Create a table for meeting logs
+                            const table = document.createElement('table');
+                            table.className = 'table table-striped table-hover';
+                            table.innerHTML = `
+                                <thead>
+                                    <tr>
+                                        <th style="width: 25%">Date</th>
+                                        <th style="width: 35%">Discussion</th>
+                                        <th style="width: 40%">Mentor Notes</th>
+                                    </tr>
+                                </thead>
+                                <tbody></tbody>
+                            `;
+                            
+                            const tbody = table.querySelector('tbody');
+                            
+                            // Add each meeting log to the table
+                            meetingLogs.forEach(meeting => {
+                                const row = document.createElement('tr');
+                                
+                                // Format the date
+                                const meetingDate = new Date(meeting.meeting_date);
+                                const formattedDate = meetingDate.toLocaleString();
+                                
+                                row.innerHTML = `
+                                    <td>${formattedDate}</td>
+                                    <td>${meeting.discussion || 'N/A'}</td>
+                                    <td>${meeting.mentor_notes || 'N/A'}</td>
+                                `;
+                                
+                                tbody.appendChild(row);
+                            });
+                            
+                            meetingLogsContainer.appendChild(table);
+                        } else {
+                            // Show no meetings message
+                            document.getElementById('no-meetings-message').style.display = 'block';
+                        }
+                    } else {
+                        // No mentorship found
+                        document.getElementById('meeting-logs-loading').style.display = 'none';
+                        document.getElementById('no-meetings-message').style.display = 'block';
+                    }
+                } catch (error) {
+                    // Show error message
+                    document.getElementById('meeting-logs-loading').style.display = 'none';
+                    document.getElementById('meeting-logs-error').style.display = 'block';
+                    console.error('Error loading meeting logs:', error);
+                }
                 
             } catch (error) {
                 // Hide loading, show error
@@ -332,20 +443,19 @@
                 const card = document.querySelector(`.student-card[data-student-id="${student.id}"]`);
                 if (!card) return;
                 
-                const nameMatch = (student.Name || '').toLowerCase().includes(searchTerm);
+                const nameMatch = (student.name || '').toLowerCase().includes(searchTerm);
                 const emailMatch = (student.email || '').toLowerCase().includes(searchTerm);
                 const mentorMatch = (student.mentorName || '').toLowerCase().includes(searchTerm);
-                const notesMatch = (student.mentorNotes || '').toLowerCase().includes(searchTerm);
                 
                 // Interest form fields matching
                 const preferredNameMatch = (student.preferredName || '').toLowerCase().includes(searchTerm);
                 const majorMatch = (student.major || '').toLowerCase().includes(searchTerm);
                 const minorMatch = (student.minor || '').toLowerCase().includes(searchTerm);
                 
-                // Research areas matching
+                // Interests matching
                 let researchAreasMatch = false;
                 if (student.researchAreas) {
-                    // Handle different formats of research areas
+                    // Handle different formats of Interests
                     if (Array.isArray(student.researchAreas)) {
                         researchAreasMatch = student.researchAreas.some(area => 
                             area.toLowerCase().includes(searchTerm)
@@ -359,7 +469,7 @@
                     }
                 }
                 
-                if (nameMatch || emailMatch || mentorMatch || notesMatch || 
+                if (nameMatch || emailMatch || mentorMatch || 
                     preferredNameMatch || majorMatch || minorMatch || researchAreasMatch) {
                     card.style.display = 'block';
                 } else {
@@ -421,20 +531,23 @@
                         transform: translateY(-2px);
                         transition: all 0.2s ease-in-out;
                     }
-                    .mentor-notes {
-                        max-height: 100px;
-                        overflow-y: auto;
-                        font-size: 0.9rem;
-                        padding: 8px;
-                        background-color: #f8f9fa;
-                        border-radius: 4px;
-                    }
-                    #mentor-notes-display {
-                        min-height: 100px;
-                        white-space: pre-wrap;
-                    }
-                    #mentor-notes-container {
+                    #meeting-logs-container {
                         border: 1px solid #dee2e6;
+                        max-height: 300px;
+                        overflow-y: auto;
+                    }
+                    #meeting-logs-list table {
+                        margin-bottom: 0;
+                    }
+                    #meeting-logs-list td {
+                        vertical-align: middle;
+                        font-size: 0.9rem;
+                    }
+                    #meeting-logs-list th {
+                        position: sticky;
+                        top: 0;
+                        background-color: #f8f9fa;
+                        z-index: 1;
                     }
                 </style>
             `);

@@ -1,10 +1,10 @@
 from django.contrib import admin
-from .models import Student, Mentor, Mentorship, Meeting, Interest_Form
+from .models import Student, Mentor, Mentorship, MeetingLog
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'email', 'cwid')
-    search_fields = ('name', 'email', 'cwid',)
+    list_display = ('id', 'name', 'email', 'cwid', 'preferred_name', 'major', 'minor', 'interest')
+    search_fields = ('name', 'email', 'cwid', 'preferred_name', 'major', 'minor', 'interest')
 
 @admin.register(Mentor)
 class MentorAdmin(admin.ModelAdmin):
@@ -15,14 +15,8 @@ class MentorAdmin(admin.ModelAdmin):
 class MentorshipAdmin(admin.ModelAdmin):
     list_display = ('id', 'student', 'faculty')
 
-@admin.register(Meeting)
-class MeetingAdmin(admin.ModelAdmin):
-    list_display = ('id', 'mentorship', 'meeting_date')
+@admin.register(MeetingLog)
+class MeetingLogAdmin(admin.ModelAdmin):
+    list_display = ('id', 'mentorship', 'meeting_date', 'discussion', 'mentor_notes')
     list_filter = ('meeting_date',)
-    search_fields = ('notes',)
-
-@admin.register(Interest_Form)
-class Interest_FormAdmin(admin.ModelAdmin):
-    list_display = ('id', 'mentorship', 'form_date', 'cwid', 'preferred_name', 'email', 'major', 'minor', 'mentor_notes', 'research_areas')
-    list_filter = ('form_date',)
-    search_fields = ('cwid', 'preferred_name', 'email', 'major', 'minor', 'mentor_notes', 'research_areas')
+    search_fields = ('discussion', 'mentor_notes',)

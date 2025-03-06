@@ -1,12 +1,12 @@
-<body class="page-section" id="interest-form">
+<body class="page-section" id="student-profile">
   <div class="container px-4 px-lg-5">
-    <h2 class="text-center mt-0">Interest Form</h2>
+    <h2 class="text-center mt-0">Student Profile</h2>
     <hr class="divider" />
     <p class="text-center text-muted">
-      View your interest form information.
+      View and update your profile information.
     </p>
 
-    <!-- Interest Form Container -->
+    <!-- Student Profile Container -->
     <div class="row">
       <div class="col-lg-8 mx-auto">
         <div class="card shadow">
@@ -16,21 +16,23 @@
               <div class="spinner-border text-primary" role="status">
                 <span class="visually-hidden">Loading...</span>
               </div>
-              <p class="mt-2">Loading your interest form...</p>
+              <p class="mt-2">Loading your profile...</p>
             </div>
             
             <!-- Error message -->
             <div id="error-message" class="alert alert-danger" style="display: none;">
-              <p class="mb-0">Failed to load your interest form. You may not have submitted one yet.</p>
+              <p class="mb-0">Failed to load your profile information.</p>
             </div>
             
-            <!-- Interest form content (read-only view) -->
-            <div id="interest-form-content" style="display: none;">
+            <!-- Student profile content (read-only view) -->
+            <div id="student-profile-content" style="display: none;">
               <div class="row mb-4">
                 <div class="col-md-6">
                   <h5>Personal Information</h5>
+                  <p><strong>Name:</strong> <span id="display-name"></span></p>
                   <p><strong>Preferred Name:</strong> <span id="display-preferred-name"></span></p>
                   <p><strong>Email:</strong> <span id="display-email"></span></p>
+                  <p><strong>CWID:</strong> <span id="display-cwid"></span></p>
                 </div>
                 <div class="col-md-6">
                   <h5>Academic Information</h5>
@@ -47,8 +49,8 @@
               </div>
               
               <div class="text-center mt-4">
-                <button type="button" class="btn btn-primary" id="edit-button" data-bs-toggle="modal" data-bs-target="#editFormModal">
-                  Edit Interest Form
+                <button type="button" class="btn btn-primary" id="edit-button" data-bs-toggle="modal" data-bs-target="#editProfileModal">
+                  Edit Profile
                 </button>
               </div>
             </div>
@@ -58,16 +60,16 @@
     </div>
   </div>
   
-  <!-- Edit Form Modal -->
-  <div class="modal fade" id="editFormModal" tabindex="-1" aria-labelledby="editFormModalLabel" aria-hidden="true">
+  <!-- Edit Profile Modal -->
+  <div class="modal fade" id="editProfileModal" tabindex="-1" aria-labelledby="editProfileModalLabel" aria-hidden="true">
     <div class="modal-dialog modal-lg">
       <div class="modal-content">
         <div class="modal-header">
-          <h5 class="modal-title" id="editFormModalLabel">Edit Interest Form</h5>
+          <h5 class="modal-title" id="editProfileModalLabel">Edit Profile</h5>
           <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
         </div>
         <div class="modal-body">
-          <form id="student-interest-form">
+          <form id="student-profile-form">
             <div class="row mb-3">
               <div class="col-md-6">
                 <div class="form-group mb-3">
@@ -96,233 +98,144 @@
             </div>
             
             <div class="form-group mb-3">
-              <label for="research-areas" class="form-label">Research Areas (comma separated)</label>
-              <textarea class="form-control" id="research-areas" name="research_areas" rows="3"></textarea>
+              <label for="research-areas" class="form-label">Research Interests (comma separated)</label>
+              <textarea class="form-control" id="research-areas" name="interest" rows="3"></textarea>
             </div>
           </form>
         </div>
         <div class="modal-footer">
+          <div id="save-loading" class="spinner-border text-primary me-2" role="status" style="display: none;">
+            <span class="visually-hidden">Saving...</span>
+          </div>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-          <button type="button" class="btn btn-primary" id="save-button">Save Changes</button>
+          <button type="button" class="btn btn-primary" id="save-profile-btn">Save Changes</button>
         </div>
       </div>
     </div>
   </div>
-</body>
 
-<script>
-  document.addEventListener('DOMContentLoaded', async function() {
-    console.log('Interest form page loaded');
-    
-    // Get current user ID (this would come from your authentication system)
-    // For now, we'll use a placeholder - you'll need to replace this with actual user ID
-    const currentUserId = getUserIdFromSession();
-    
-    if (!currentUserId) {
-      showError("User ID not found. Please log in again.");
-      return;
-    }
-    
-    // Load the interest form data
-    await loadInterestForm(currentUserId);
-    
-    // Set up save button click handler
-    document.getElementById('save-button').addEventListener('click', function() {
-      updateInterestForm(currentUserId);
-    });
-  });
-  
-  // Function to get user ID from session (placeholder)
-  function getUserIdFromSession() {
-    // This is a placeholder - replace with your actual method to get the user ID
-    // For example, you might get it from a cookie, localStorage, or a global variable
-    return 1; // Placeholder user ID
-  }
-  
-  // Function to fetch the student's interest form
-  async function loadInterestForm(studentId) {
-    const loadingIndicator = document.getElementById('loading-indicator');
-    const errorMessage = document.getElementById('error-message');
-    const formContent = document.getElementById('interest-form-content');
-    
-    try {
-      const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+  <script>
+    document.addEventListener('DOMContentLoaded', function() {
+      // Get the current user's student ID from the session
+      const studentId = '<%= user.studentId %>';
       
-      if (!response.ok) {
-        throw new Error('Failed to fetch interest form');
-      }
-      
-      const interestForm = await response.json();
-      
-      // Hide loading, show content
-      loadingIndicator.style.display = 'none';
-      formContent.style.display = 'block';
-      
-      // Populate display fields
-      document.getElementById('display-preferred-name').textContent = interestForm.preferred_name || 'Not specified';
-      document.getElementById('display-email').textContent = interestForm.email || 'Not specified';
-      document.getElementById('display-major').textContent = interestForm.major || 'Not specified';
-      document.getElementById('display-minor').textContent = interestForm.minor || 'Not specified';
-      
-      // Format research areas for display
-      let researchAreas = 'None specified';
-      if (interestForm.research_areas) {
+      // Function to fetch student details
+      async function fetchStudentDetails() {
         try {
-          // Try to parse as JSON if it's a string
-          if (typeof interestForm.research_areas === 'string') {
-            // Check if it's a PostgreSQL array format (starts with { and ends with })
-            if (interestForm.research_areas.startsWith('{') && interestForm.research_areas.endsWith('}')) {
-              // Parse PostgreSQL array format
-              const areasString = interestForm.research_areas.substring(1, interestForm.research_areas.length - 1);
-              // Handle quoted strings in the array
-              const regex = /"([^"]*)"(?:,|$)|([^,]+)(?:,|$)/g;
-              const areas = [];
-              let match;
-              while ((match = regex.exec(areasString)) !== null) {
-                areas.push(match[1] || match[2]);
-              }
-              researchAreas = areas.join(', ');
-            } else {
-              try {
-                // Try to parse as JSON
-                const areas = JSON.parse(interestForm.research_areas);
-                researchAreas = Object.values(areas).join(', ');
-              } catch (e) {
-                // If parsing fails, just use as is
-                researchAreas = interestForm.research_areas;
+          // Show loading indicator
+          document.getElementById('loading-indicator').style.display = 'block';
+          document.getElementById('student-profile-content').style.display = 'none';
+          document.getElementById('error-message').style.display = 'none';
+          
+          // Fetch student details from the API
+          const response = await fetch(`/api/student/${studentId}/details`);
+          
+          if (!response.ok) {
+            throw new Error('Failed to fetch student details');
+          }
+          
+          const studentData = await response.json();
+          
+          // Populate the read-only view
+          document.getElementById('display-name').textContent = studentData.name || 'N/A';
+          document.getElementById('display-preferred-name').textContent = studentData.preferred_name || 'N/A';
+          document.getElementById('display-email').textContent = studentData.email || 'N/A';
+          document.getElementById('display-cwid').textContent = studentData.cwid || 'N/A';
+          document.getElementById('display-major').textContent = studentData.major || 'N/A';
+          document.getElementById('display-minor').textContent = studentData.minor || 'N/A';
+          
+          // Format research areas for display
+          const researchAreas = studentData.interest || [];
+          document.getElementById('display-research-areas').textContent = 
+            Array.isArray(researchAreas) ? researchAreas.join(', ') : researchAreas;
+          
+          // Populate the form fields in the edit modal
+          document.getElementById('preferred-name').value = studentData.preferred_name || '';
+          document.getElementById('email').value = studentData.email || '';
+          
+          // Set the major dropdown
+          const majorSelect = document.getElementById('major');
+          if (studentData.major) {
+            // Find the option with the matching value
+            for (let i = 0; i < majorSelect.options.length; i++) {
+              if (majorSelect.options[i].value === studentData.major) {
+                majorSelect.selectedIndex = i;
+                break;
               }
             }
-          } else if (Array.isArray(interestForm.research_areas)) {
-            // If it's already an array
-            researchAreas = interestForm.research_areas.join(', ');
-          } else if (typeof interestForm.research_areas === 'object') {
-            // If it's an object
-            researchAreas = Object.values(interestForm.research_areas).join(', ');
           }
-        } catch (e) {
-          // If parsing fails, just use as is
-          console.error('Error parsing research areas:', e);
-          researchAreas = interestForm.research_areas;
-        }
-      }
-      document.getElementById('display-research-areas').textContent = researchAreas;
-      
-      // Also populate form fields in the modal
-      document.getElementById('preferred-name').value = interestForm.preferred_name || '';
-      document.getElementById('email').value = interestForm.email || '';
-      
-      // Set the major dropdown value
-      const majorSelect = document.getElementById('major');
-      const majorValue = interestForm.major || '';
-      
-      // Find the option with the matching value
-      let optionFound = false;
-      for (let i = 0; i < majorSelect.options.length; i++) {
-        if (majorSelect.options[i].value === majorValue) {
-          majorSelect.selectedIndex = i;
-          optionFound = true;
-          break;
+          
+          document.getElementById('minor').value = studentData.minor || '';
+          
+          // Format research areas for the textarea
+          document.getElementById('research-areas').value = 
+            Array.isArray(researchAreas) ? researchAreas.join(', ') : researchAreas;
+          
+          // Hide loading indicator and show content
+          document.getElementById('loading-indicator').style.display = 'none';
+          document.getElementById('student-profile-content').style.display = 'block';
+        } catch (error) {
+          console.error('Error fetching student details:', error);
+          document.getElementById('loading-indicator').style.display = 'none';
+          document.getElementById('error-message').style.display = 'block';
         }
       }
       
-      // If no matching option found, default to empty selection
-      if (!optionFound) {
-        majorSelect.selectedIndex = 0;
+      // Function to save student details
+      async function saveStudentDetails() {
+        try {
+          // Show loading indicator
+          document.getElementById('save-loading').style.display = 'inline-block';
+          
+          // Get form values
+          const preferredName = document.getElementById('preferred-name').value;
+          const major = document.getElementById('major').value;
+          const minor = document.getElementById('minor').value;
+          const researchAreas = document.getElementById('research-areas').value;
+          
+          // Prepare data for API
+          const studentData = {
+            preferred_name: preferredName,
+            major: major,
+            minor: minor,
+            interest: researchAreas
+          };
+          
+          // Send update request
+          const response = await fetch(`/api/student/${studentId}/details`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(studentData)
+          });
+          
+          if (!response.ok) {
+            throw new Error('Failed to update student details');
+          }
+          
+          // Hide loading indicator
+          document.getElementById('save-loading').style.display = 'none';
+          
+          // Close modal and refresh data
+          const modal = bootstrap.Modal.getInstance(document.getElementById('editProfileModal'));
+          modal.hide();
+          
+          // Refresh the student details
+          fetchStudentDetails();
+          
+        } catch (error) {
+          console.error('Error saving student details:', error);
+          document.getElementById('save-loading').style.display = 'none';
+          alert('Failed to save changes. Please try again.');
+        }
       }
       
-      document.getElementById('minor').value = interestForm.minor || '';
-      document.getElementById('research-areas').value = researchAreas;
+      // Fetch student details when the page loads
+      fetchStudentDetails();
       
-    } catch (error) {
-      console.error('Error loading interest form:', error);
-      loadingIndicator.style.display = 'none';
-      errorMessage.style.display = 'block';
-    }
-  }
-  
-  // Function to update the interest form
-  async function updateInterestForm(studentId) {
-    const saveButton = document.getElementById('save-button');
-    const originalButtonText = saveButton.innerHTML;
-    saveButton.disabled = true;
-    saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
-    
-    try {
-      // Get form data
-      const formData = {
-        preferred_name: document.getElementById('preferred-name').value,
-        email: document.getElementById('email').value,
-        major: document.getElementById('major').value,
-        minor: document.getElementById('minor').value,
-        research_areas: document.getElementById('research-areas').value
-      };
-      
-      // Use the same endpoint as the GET request, but with POST method
-      const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify(formData)
-      });
-      
-      if (!response.ok) {
-        throw new Error('Failed to update interest form');
-      }
-      
-      // Close the modal
-      const modal = bootstrap.Modal.getInstance(document.getElementById('editFormModal'));
-      modal.hide();
-      
-      // Update the displayed information
-      document.getElementById('display-preferred-name').textContent = formData.preferred_name || 'Not specified';
-      document.getElementById('display-email').textContent = formData.email || 'Not specified';
-      document.getElementById('display-major').textContent = formData.major || 'Not specified';
-      document.getElementById('display-minor').textContent = formData.minor || 'Not specified';
-      document.getElementById('display-research-areas').textContent = formData.research_areas || 'None specified';
-      
-      // Show success message
-      showSuccessMessage('Interest form updated successfully!');
-      
-    } catch (error) {
-      console.error('Error updating interest form:', error);
-      alert('Failed to update interest form. Please try again.');
-    } finally {
-      saveButton.disabled = false;
-      saveButton.innerHTML = originalButtonText;
-    }
-  }
-  
-  // Helper function to show error
-  function showError(message) {
-    const errorMessage = document.getElementById('error-message');
-    errorMessage.textContent = message;
-    errorMessage.style.display = 'block';
-    document.getElementById('loading-indicator').style.display = 'none';
-  }
-  
-  // Helper function to show success message
-  function showSuccessMessage(message) {
-    // Create a success alert if it doesn't exist
-    let successAlert = document.getElementById('success-message');
-    if (!successAlert) {
-      successAlert = document.createElement('div');
-      successAlert.id = 'success-message';
-      successAlert.className = 'alert alert-success alert-dismissible fade show mt-3';
-      successAlert.innerHTML = `
-        <span id="success-text"></span>
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-      `;
-      document.querySelector('.card-body').prepend(successAlert);
-    }
-    
-    // Update message and show
-    document.getElementById('success-text').textContent = message;
-    successAlert.style.display = 'block';
-    
-    // Auto-hide after 5 seconds
-    setTimeout(() => {
-      successAlert.style.display = 'none';
-    }, 5000);
-  }
-</script> 
+      // Add event listener for save button
+      document.getElementById('save-profile-btn').addEventListener('click', saveStudentDetails);
+    });
+  </script>
+</body> 

@@ -61,26 +61,108 @@ export async function fetchMentors() {
     }
 }
 
-export async function updateMentorNotes(studentId, mentorNotes) {
+export async function fetchStudentDetails(studentId) {
     try {
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/update_mentor_notes/`, {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch student details: ' + response.statusText);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching student details:', error);
+        throw error;
+    }
+}
+
+export async function updateStudentDetails(studentId, studentDetails) {
+    try {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
             },
             credentials: 'include', // Include cookies for session-based auth
-            body: JSON.stringify({
-                mentor_notes: mentorNotes
-            })
+            body: JSON.stringify(studentDetails)
         });
 
         if (!response.ok) {
-            throw new Error('Failed to update mentor notes: ' + response.statusText);
+            throw new Error('Failed to update student details: ' + response.statusText);
         }
 
         return await response.json();
     } catch (error) {
-        console.error('Error updating mentor notes:', error);
+        console.error('Error updating student details:', error);
+        throw error;
+    }
+}
+
+export async function fetchMeetingLogs(mentorshipId) {
+    try {
+        const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to fetch meeting logs: ' + response.statusText);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error fetching meeting logs:', error);
+        throw error;
+    }
+}
+
+export async function addMeetingLog(meetingData) {
+    try {
+        const response = await fetch('http://localhost:8000/api/meeting/add/', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include', // Include cookies for session-based auth
+            body: JSON.stringify(meetingData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to add meeting log: ' + response.statusText);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error adding meeting log:', error);
+        throw error;
+    }
+}
+
+export async function updateMeetingLog(meetingId, meetingData) {
+    try {
+        const response = await fetch(`http://localhost:8000/api/meeting/${meetingId}/update/`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            credentials: 'include', // Include cookies for session-based auth
+            body: JSON.stringify(meetingData)
+        });
+
+        if (!response.ok) {
+            throw new Error('Failed to update meeting log: ' + response.statusText);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('Error updating meeting log:', error);
         throw error;
     }
 }

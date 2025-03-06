@@ -11,7 +11,7 @@
       <div class="col-md-8 mx-auto">
         <div class="input-group">
           <span class="input-group-text"><i class="bi bi-search"></i></span>
-          <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, notes, major, minor, or research areas...">
+          <input type="text" id="student-search" class="form-control" placeholder="Search by name, email, major, minor, or research areas...">
           <button class="btn btn-outline-secondary" type="button" id="clear-search">
             <i class="bi bi-x-lg"></i>
           </button>
@@ -63,18 +63,33 @@
             </div>
             <div class="row mb-3">
               <div class="col-12">
-                <h6>Research Areas</h6>
+                <h6>Interests</h6>
                 <p id="student-research-areas"></p>
               </div>
             </div>
+            
+            <!-- Meeting Logs Section -->
             <div class="row mb-3">
               <div class="col-12">
-                <h6>Mentor Notes</h6>
-                <div id="mentor-notes-container" class="p-3 bg-light rounded">
-                  <div id="mentor-notes-display"></div>
-                  <textarea id="mentor-notes-editor" class="form-control mt-2" style="display: none;"></textarea>
-                  <div class="mt-2" id="mentor-notes-actions">
-                    <button id="edit-notes-btn" class="btn btn-sm btn-primary">Edit Notes</button>
+                <h6 class="mb-3">Meeting Logs <small class="text-muted">(Click the pencil icon to edit your notes)</small></h6>
+                <div id="meeting-logs-container" class="p-3 bg-light rounded">
+                  <!-- Loading spinner for meeting logs -->
+                  <div id="meeting-logs-loading" class="text-center py-2">
+                    <div class="spinner-border spinner-border-sm text-primary" role="status">
+                      <span class="visually-hidden">Loading...</span>
+                    </div>
+                    <p class="mt-2 mb-0">Loading meeting logs...</p>
+                  </div>
+                  
+                  <!-- Meeting logs list -->
+                  <div id="meeting-logs-list"></div>
+                  
+                  <!-- No meetings message -->
+                  <p id="no-meetings-message" class="text-muted" style="display: none;">No meeting logs found for this student.</p>
+                  
+                  <!-- Meeting logs error -->
+                  <div id="meeting-logs-error" class="alert alert-danger" style="display: none;">
+                    <p class="mb-0">Failed to load meeting logs.</p>
                   </div>
                 </div>
               </div>
@@ -83,14 +98,10 @@
           
           <!-- Error message -->
           <div id="modal-error" class="alert alert-danger" style="display: none;">
-            <p class="mb-0">Failed to load student details. The student may not have submitted an interest form yet.</p>
+            <p class="mb-0">Failed to load student details. Please try again later.</p>
           </div>
         </div>
         <div class="modal-footer">
-          <div id="save-notes-loading" class="spinner-border text-primary me-2" role="status" style="display: none;">
-            <span class="visually-hidden">Saving...</span>
-          </div>
-          <button type="button" id="save-notes-btn" class="btn btn-primary" style="display: none;">Save Notes</button>
           <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
         </div>
       </div>
@@ -149,37 +160,64 @@
     // Function to fetch a student's interest form
     async function fetchStudentInterestForm(studentId) {
       try {
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/interest_form/`);
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`);
         if (!response.ok) {
-          throw new Error('Failed to fetch interest form');
+          throw new Error('Failed to fetch student details');
         }
         return await response.json();
       } catch (error) {
-        console.error(`Error fetching interest form for student ${studentId}:`, error);
+        console.error(`Error fetching student details for student ${studentId}:`, error);
         throw error;
       }
     }
 
-    async function updateMentorNotes(studentId, mentorNotes) {
+    // Function to fetch a student's mentorship ID
+    async function fetchStudentMentorship(studentId) {
       try {
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/update_mentor_notes/`, {
+        const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentorship/`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch mentorship');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(`Error fetching mentorship for student ${studentId}:`, error);
+        throw error;
+      }
+    }
+
+    // Function to fetch meeting logs for a mentorship
+    async function fetchMeetingLogs(mentorshipId) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`);
+        if (!response.ok) {
+          throw new Error('Failed to fetch meeting logs');
+        }
+        return await response.json();
+      } catch (error) {
+        console.error(`Error fetching meeting logs for mentorship ${mentorshipId}:`, error);
+        throw error;
+      }
+    }
+
+    // Function to update meeting log
+    async function updateMeetingLog(meetingId, meetingData) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/meeting/${meetingId}/update/`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
           },
           credentials: 'include', // Include cookies for session-based auth
-          body: JSON.stringify({
-            mentor_notes: mentorNotes
-          })
+          body: JSON.stringify(meetingData)
         });
 
         if (!response.ok) {
-          throw new Error('Failed to update mentor notes: ' + response.statusText);
+          throw new Error('Failed to update meeting log: ' + response.statusText);
         }
 
         return await response.json();
       } catch (error) {
-        console.error('Error updating mentor notes:', error);
+        console.error('Error updating meeting log:', error);
         throw error;
       }
     }
@@ -221,7 +259,6 @@
           mentorClass = 'text-success';
           
           // Fetch student interest form to get mentor notes and other interest form data
-          let mentorNotes = 'No notes available';
           let preferredName = '';
           let major = '';
           let minor = '';
@@ -230,26 +267,24 @@
           try {
             const interestForm = await fetchStudentInterestForm(student.id);
             if (interestForm) {
-              if (interestForm.mentor_notes) {
-                mentorNotes = interestForm.mentor_notes;
-              }
               preferredName = interestForm.preferred_name || '';
               major = interestForm.major || '';
               minor = interestForm.minor || '';
               
               // Process research areas
-              if (interestForm.research_areas) {
+              if (interestForm.interest) {
                 try {
                   // Try to parse as JSON if it's a string
-                  if (typeof interestForm.research_areas === 'string') {
-                    researchAreas = JSON.parse(interestForm.research_areas);
+                  if (typeof interestForm.interest === 'string') {
+                    const areas = JSON.parse(interestForm.interest);
+                    researchAreas = areas;
                   } else {
                     // If it's already an object
-                    researchAreas = interestForm.research_areas;
+                    researchAreas = interestForm.interest;
                   }
                 } catch (e) {
                   // If parsing fails, just use as is
-                  researchAreas = interestForm.research_areas;
+                  researchAreas = interestForm.interest;
                 }
               }
             }
@@ -264,7 +299,6 @@
             mentorEmail,
             mentorDisplay,
             mentorClass,
-            mentorNotes,
             preferredName,
             major,
             minor,
@@ -301,14 +335,14 @@
         studentCard.innerHTML = `
           <div class="card h-100 shadow-sm cursor-pointer">
             <div class="card-body">
-              <h5 class="card-title">${student.Name || 'Unknown'}</h5>
+              <h5 class="card-title">${student.name || 'Unknown'}</h5>
               <p class="card-text">
                 <i class="bi bi-envelope me-2"></i>
                 <a href="mailto:${student.email}" class="text-decoration-none">${student.email}</a>
               </p>
-              <p class="card-text ${student.mentorClass}">
-                <i class="bi bi-person-badge me-2"></i>
-                ${student.mentorDisplay}
+              <p class="card-text">
+                <i class="bi bi-mortarboard me-2"></i>
+                ${student.major || 'No major listed'}
               </p>
             </div>
           </div>
@@ -337,56 +371,16 @@
       contentElement.style.display = 'none';
       errorElement.style.display = 'none';
       
+      // Reset meeting logs section
+      document.getElementById('meeting-logs-loading').style.display = 'block';
+      document.getElementById('meeting-logs-list').innerHTML = '';
+      document.getElementById('no-meetings-message').style.display = 'none';
+      document.getElementById('meeting-logs-error').style.display = 'none';
+      
       // Find student in our array
       const student = allStudentsWithMentors.find(s => s.id === studentId);
       if (student) {
-        modalTitle.textContent = `${student.Name || 'Student'} Details`;
-        
-        // Display mentor notes from our cached data
-        document.getElementById('mentor-notes-display').textContent = student.mentorNotes || 'No notes available';
-        document.getElementById('mentor-notes-editor').value = student.mentorNotes || '';
-        
-        // Set up edit button event handler
-        const editNotesBtn = document.getElementById('edit-notes-btn');
-        const saveNotesBtn = document.getElementById('save-notes-btn');
-        const notesDisplay = document.getElementById('mentor-notes-display');
-        const notesEditor = document.getElementById('mentor-notes-editor');
-        
-        editNotesBtn.onclick = function() {
-          notesDisplay.style.display = 'none';
-          notesEditor.style.display = 'block';
-          editNotesBtn.style.display = 'none';
-          saveNotesBtn.style.display = 'inline-block';
-        };
-        
-        saveNotesBtn.onclick = async function() {
-          // Show loading spinner
-          document.getElementById('save-notes-loading').style.display = 'inline-block';
-          saveNotesBtn.disabled = true;
-          
-          try {
-            // Save the updated notes
-            const updatedNotes = notesEditor.value;
-            const result = await updateMentorNotes(student.id, updatedNotes);
-            
-            // Update the display and cached data
-            notesDisplay.textContent = updatedNotes;
-            student.mentorNotes = updatedNotes;
-            
-            // Switch back to display mode
-            notesDisplay.style.display = 'block';
-            notesEditor.style.display = 'none';
-            editNotesBtn.style.display = 'inline-block';
-            saveNotesBtn.style.display = 'none';
-          } catch (error) {
-            console.error('Error updating mentor notes:', error);
-            alert('Failed to update mentor notes. Please try again.');
-          } finally {
-            // Hide loading spinner
-            document.getElementById('save-notes-loading').style.display = 'none';
-            saveNotesBtn.disabled = false;
-          }
-        };
+        modalTitle.textContent = `${student.name || 'Student'} Details`;
       } else {
         modalTitle.textContent = 'Student Details';
       }
@@ -405,28 +399,190 @@
         // Populate modal with data
         document.getElementById('student-preferred-name').textContent = interestForm.preferred_name || 'N/A';
         document.getElementById('student-email').textContent = interestForm.email || 'N/A';
-        document.getElementById('student-form-date').textContent = interestForm.form_date || 'N/A';
+        document.getElementById('student-form-date').textContent = 'N/A';
         document.getElementById('student-major').textContent = interestForm.major || 'N/A';
         document.getElementById('student-minor').textContent = interestForm.minor || 'N/A';
         
         // Format research areas (assuming it's a JSON string)
         let researchAreas = 'N/A';
-        if (interestForm.research_areas) {
+        if (interestForm.interest) {
           try {
             // Try to parse as JSON if it's a string
-            if (typeof interestForm.research_areas === 'string') {
-              const areas = JSON.parse(interestForm.research_areas);
-              researchAreas = Object.values(areas).join(', ');
+            if (typeof interestForm.interest === 'string') {
+              const areas = JSON.parse(interestForm.interest);
+              researchAreas = areas.join(', ');
             } else {
-              // If it's already an object
-              researchAreas = Object.values(interestForm.research_areas).join(', ');
+              // If it's already an array
+              researchAreas = Object.values(interestForm.interest).join(', ');
             }
           } catch (e) {
-            // If parsing fails, just display as is
-            researchAreas = interestForm.research_areas;
+            // If parsing fails, just use as is
+            researchAreas = interestForm.interest;
           }
         }
         document.getElementById('student-research-areas').textContent = researchAreas;
+        
+        // Fetch and display meeting logs
+        try {
+          // Get the mentorship ID for this student
+          const mentorship = await fetchStudentMentorship(studentId);
+          if (mentorship && mentorship.id) {
+            // Fetch meeting logs for this mentorship
+            const meetingLogs = await fetchMeetingLogs(mentorship.id);
+            
+            // Hide loading
+            document.getElementById('meeting-logs-loading').style.display = 'none';
+            
+            // Display meeting logs
+            if (meetingLogs && meetingLogs.length > 0) {
+              const meetingLogsContainer = document.getElementById('meeting-logs-list');
+              meetingLogsContainer.innerHTML = '';
+              
+              // Create a table for meeting logs
+              const table = document.createElement('table');
+              table.className = 'table table-striped table-hover';
+              table.innerHTML = `
+                <thead>
+                  <tr>
+                    <th style="width: 20%">Date</th>
+                    <th style="width: 30%">Discussion</th>
+                    <th style="width: 45%">Mentor Notes</th>
+                    <th style="width: 5%">Actions</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              `;
+              
+              const tbody = table.querySelector('tbody');
+              
+              // Add each meeting log to the table
+              meetingLogs.forEach(meeting => {
+                const row = document.createElement('tr');
+                
+                // Format the date
+                const meetingDate = new Date(meeting.meeting_date);
+                const formattedDate = meetingDate.toLocaleString();
+                
+                row.innerHTML = `
+                  <td>${formattedDate}</td>
+                  <td>${meeting.discussion || 'N/A'}</td>
+                  <td>
+                    <div class="mentor-notes-display">${meeting.mentor_notes || 'N/A'}</div>
+                    <div class="mentor-notes-edit" style="display: none;">
+                      <textarea class="form-control mentor-notes-textarea" rows="3">${meeting.mentor_notes || ''}</textarea>
+                      <div class="mt-2 d-flex justify-content-end">
+                        <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Cancel</button>
+                        <button class="btn btn-sm btn-primary save-notes-btn">Save</button>
+                      </div>
+                    </div>
+                  </td>
+                  <td style="width: 5%;">
+                    <button class="btn btn-sm btn-outline-primary edit-notes-btn">
+                      <i class="bi bi-pencil"></i>
+                    </button>
+                  </td>
+                `;
+                
+                // Store meeting ID in the row for reference
+                row.dataset.meetingId = meeting.id;
+                
+                tbody.appendChild(row);
+                
+                // Add event listeners for edit button
+                const editBtn = row.querySelector('.edit-notes-btn');
+                const cancelBtn = row.querySelector('.cancel-edit-btn');
+                const saveBtn = row.querySelector('.save-notes-btn');
+                const displayDiv = row.querySelector('.mentor-notes-display');
+                const editDiv = row.querySelector('.mentor-notes-edit');
+                
+                // Edit button click handler
+                editBtn.addEventListener('click', function() {
+                  displayDiv.style.display = 'none';
+                  editDiv.style.display = 'block';
+                  editBtn.style.display = 'none';
+                });
+                
+                // Cancel button click handler
+                cancelBtn.addEventListener('click', function() {
+                  displayDiv.style.display = 'block';
+                  editDiv.style.display = 'none';
+                  editBtn.style.display = 'inline-block';
+                  // Reset textarea to original value
+                  const textarea = editDiv.querySelector('.mentor-notes-textarea');
+                  textarea.value = meeting.mentor_notes || '';
+                });
+                
+                // Save button click handler
+                saveBtn.addEventListener('click', async function() {
+                  const textarea = editDiv.querySelector('.mentor-notes-textarea');
+                  const newNotes = textarea.value.trim();
+                  
+                  try {
+                    // Show loading state
+                    saveBtn.disabled = true;
+                    saveBtn.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+                    
+                    // Call API to update meeting notes
+                    await updateMeetingLog(meeting.id, { mentor_notes: newNotes });
+                    
+                    // Update the display and meeting object
+                    meeting.mentor_notes = newNotes;
+                    displayDiv.textContent = newNotes || 'N/A';
+                    
+                    // Return to display mode
+                    displayDiv.style.display = 'block';
+                    editDiv.style.display = 'none';
+                    editBtn.style.display = 'inline-block';
+                    
+                    // Show success message
+                    const alertContainer = document.createElement('div');
+                    alertContainer.className = 'alert alert-success alert-dismissible fade show mt-2';
+                    alertContainer.innerHTML = `
+                      Notes updated successfully!
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    document.getElementById('meeting-logs-container').prepend(alertContainer);
+                    
+                    // Auto dismiss after 3 seconds
+                    setTimeout(() => {
+                      alertContainer.remove();
+                    }, 3000);
+                    
+                  } catch (error) {
+                    console.error('Error updating meeting notes:', error);
+                    
+                    // Show error message
+                    const alertContainer = document.createElement('div');
+                    alertContainer.className = 'alert alert-danger alert-dismissible fade show mt-2';
+                    alertContainer.innerHTML = `
+                      Failed to update notes. Please try again.
+                      <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    `;
+                    document.getElementById('meeting-logs-container').prepend(alertContainer);
+                  } finally {
+                    // Reset button state
+                    saveBtn.disabled = false;
+                    saveBtn.textContent = 'Save';
+                  }
+                });
+              });
+              
+              meetingLogsContainer.appendChild(table);
+            } else {
+              // Show no meetings message
+              document.getElementById('no-meetings-message').style.display = 'block';
+            }
+          } else {
+            // No mentorship found
+            document.getElementById('meeting-logs-loading').style.display = 'none';
+            document.getElementById('no-meetings-message').style.display = 'block';
+          }
+        } catch (error) {
+          // Show error message
+          document.getElementById('meeting-logs-loading').style.display = 'none';
+          document.getElementById('meeting-logs-error').style.display = 'block';
+          console.error('Error loading meeting logs:', error);
+        }
         
       } catch (error) {
         // Hide loading, show error
@@ -454,9 +610,8 @@
         const card = document.querySelector(`.student-card[data-student-id="${student.id}"]`);
         if (!card) return;
         
-        const nameMatch = (student.Name || '').toLowerCase().includes(searchTerm);
+        const nameMatch = (student.name || '').toLowerCase().includes(searchTerm);
         const emailMatch = (student.email || '').toLowerCase().includes(searchTerm);
-        const notesMatch = (student.mentorNotes || '').toLowerCase().includes(searchTerm);
         
         // Interest form fields matching
         const preferredNameMatch = (student.preferredName || '').toLowerCase().includes(searchTerm);
@@ -480,8 +635,7 @@
           }
         }
         
-        if (nameMatch || emailMatch || notesMatch || 
-            preferredNameMatch || majorMatch || minorMatch || researchAreasMatch) {
+        if (nameMatch || emailMatch || preferredNameMatch || majorMatch || minorMatch || researchAreasMatch) {
           card.style.display = 'block';
         } else {
           card.style.display = 'none';
@@ -550,24 +704,32 @@
               transform: translateY(-2px);
               transition: all 0.2s ease-in-out;
             }
-            .mentor-notes {
-              max-height: 100px;
-              overflow-y: auto;
-              font-size: 0.9rem;
-              padding: 8px;
-              background-color: #f8f9fa;
-              border-radius: 4px;
-            }
-            #mentor-notes-display {
-              min-height: 100px;
-              white-space: pre-wrap;
-            }
-            #mentor-notes-editor {
-              min-height: 150px;
-              resize: vertical;
-            }
-            #mentor-notes-container {
+            #meeting-logs-container {
               border: 1px solid #dee2e6;
+              max-height: 300px;
+              overflow-y: auto;
+            }
+            #meeting-logs-list table {
+              margin-bottom: 0;
+            }
+            #meeting-logs-list td {
+              vertical-align: middle;
+              font-size: 0.9rem;
+            }
+            #meeting-logs-list th {
+              position: sticky;
+              top: 0;
+              background-color: #f8f9fa;
+              z-index: 1;
+            }
+            #meeting-logs-list tr:hover {
+              background-color: rgba(0, 123, 255, 0.05);
+            }
+            .mentor-notes-textarea {
+              font-size: 0.9rem;
+            }
+            .edit-notes-btn {
+              padding: 0.25rem 0.5rem;
             }
           </style>
         `);
@@ -583,4 +745,4 @@
       }
     });
   </script>
-</body> 
+</body>

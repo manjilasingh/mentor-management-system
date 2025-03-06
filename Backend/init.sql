@@ -2,7 +2,11 @@ CREATE TABLE students (
     id SERIAL PRIMARY KEY,
     name VARCHAR(1000),
     email VARCHAR(255),
-    cwid VARCHAR(8)
+    cwid VARCHAR(8),
+    preferred_name VARCHAR(1000),
+    major VARCHAR(1000),
+    minor VARCHAR(1000),
+    interest TEXT[]
 );
 
 CREATE TABLE mentors (
@@ -23,27 +27,20 @@ CREATE TABLE mentorships (
     faculty_id INT REFERENCES mentors(id)
 );
 
-CREATE TABLE interest_form (
+CREATE TABLE meeting_log (
     id SERIAL PRIMARY KEY,
     mentorship_id INT REFERENCES mentorships(id),
-    form_date DATE,
-    cwid VARCHAR(8),
-    preferred_name VARCHAR(1000),
-    email VARCHAR(255),
-    major VARCHAR(1000),
-    minor VARCHAR(1000),
-    mentor_notes TEXT,
-    research_areas TEXT[]
+    meeting_date TIMESTAMP,
+    discussion TEXT,
+    mentor_notes TEXT
 );
 
-INSERT INTO students (id, name, email, cwid) VALUES
-(1, 'Andrew Hahn', 'testahahn1@crimson.ua.edu','12345678'),
-(2, 'Bob Smith', 'bsmith@crimson.ua.edu', '17654321'),
-(3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344'),
-(4, 'Diana Prince', 'dprince@crimson.ua.edu', '12332211'),
-(5, 'Edward Elric', 'eelricn@crimson.ua.edu', '1224376');
-
-
+INSERT INTO students (id, name, email, cwid, preferred_name, major, minor, interest) VALUES
+(1, 'Andrew Hahn', 'testahahn1@crimson.ua.edu', '12345678', 'Andy', 'Computer Science', '', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
+(2, 'Bob Smith', 'bsmith@crimson.ua.edu', '17654321', 'Bob', 'Cybersecurity', 'Cyber Criminology', '{"Applied Cryptography"}'),
+(3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344', 'Charlie', 'Cybersecurity', '', '{"Computer Security"}'),
+(4, 'Diana Prince', 'dprince@crimson.ua.edu', '12332211', 'Diana', 'Computer Science', 'Mathematics', '{"Computer Security", "Computer Theory", "Software Engineering"}'),
+(5, 'Edward Elric', 'eelricn@crimson.ua.edu', '1224376', 'Edward', 'Computer Science', 'Spanish', '{"Human-Centered Computing"}');
 
 INSERT INTO mentors (id, name, photo, title, research_areas, office, office_hours, phone, email) VALUES
 (1, 'Dr. Sinan Al-Ani', 'https://eng.ua.edu/wp-content/uploads/2024/08/2408037_MW_004_sinan_al-ani-e1726175673440.jpg', 'Assistant Professor', '{"Computer Privacy", "Computer Security", "Machine Learning"}', '3030 Cyber Hall', '2-4pm Tue/Thur', '(205) 348-1663', 'ahahn1@crimson.ua.edu'),--'sanoman@ua.edu'),
@@ -63,15 +60,16 @@ INSERT INTO mentorships (id, student_id, faculty_id) VALUES
 (4, 4, 4),
 (5, 5, 5);
 
-INSERT INTO interest_form (id, mentorship_id, form_date, cwid, preferred_name, email, major, minor, mentor_notes, research_areas) VALUES
-(1, 1, '2025-01-01', '12345678', 'Andy', 'ahahn@crimson.ua.edu', 'Computer Science', '', 'I want to discuss career goals and academic progress.', '{"Computer Security", "Machine Learning", "Software Engineering"}'),
-(2, 2, '2025-01-01', '17654321', 'Bob', 'bsmith@crimson.ua.edu', 'Cybersecurity', 'Cyber Criminology', 'I need help with coursework and assignments.', '{"Applied Cryptography"}'),
-(3, 3, '2025-01-02', '11223344', 'Charlie', 'cbrown@crimson.ua.edu', 'Cybersecurity', '','I am interested in research.', '{"Computer Security"}'),
-(4, 4, '2025-01-03', '12332211', 'Diana', 'dprince@crimson.ua.edu', 'Computer Science', 'Mathematics','I want to find extracurricular activities.', '{"Computer Security", "Computer Theory", "Software Engineering"}'),
-(5, 5, '2025-01-04', '1224376', 'Edward', 'eelricn@crimson.ua.edu', 'Computer Science', 'Spanish','I am struggling to get my assignments done on time.', '{"Human-Centered Computing"}');
+INSERT INTO meeting_log (id, mentorship_id, meeting_date, discussion, mentor_notes) VALUES
+(1, 1, '2025-01-01 14:00:00', 'Initial meeting to discuss career goals and academic progress', 'Student is interested in pursuing research opportunities'),
+(2, 2, '2025-01-01 15:30:00', 'Discussed coursework and assignments', 'Student needs help with cryptography concepts'),
+(3, 3, '2025-01-02 10:00:00', 'Discussed research interests', 'Student is interested in joining a research project'),
+(4, 4, '2025-01-03 13:00:00', 'Discussed extracurricular activities', 'Student is looking for cybersecurity club recommendations'),
+(5, 5, '2025-01-04 11:00:00', 'Discussed time management strategies', 'Student is struggling with assignment deadlines'),
+(6, 1, '2025-01-04 11:00:00', 'Discussed time management strategies', 'Student is struggling with assignment deadlines');
 
 --manual insertion in a sql init file like this one DOES NOT UPDATE TABLE COUNTERS!!! This must be done MANUALLY, like in this next line
 SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));
 SELECT setval('mentors_id_seq', (SELECT MAX(id) FROM mentors));
 SELECT setval('mentorships_id_seq', (SELECT MAX(id) FROM mentorships));
-SELECT setval('interest_form_id_seq', (SELECT MAX(id) FROM interest_form));
+SELECT setval('meeting_log_id_seq', (SELECT MAX(id) FROM meeting_log));

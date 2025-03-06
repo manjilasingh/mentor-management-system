@@ -39,9 +39,9 @@ studentRouter.get('/register', function(req, res, next) {
   res.render('mentor-directory', { title: 'Request Mentor Change' }); 
 });
 
-// Route for student interest form
-studentRouter.get('/interest-form', function(req, res, next) {
-  res.render('interest-form', { title: 'Interest Form' });
+// Route for student profile
+studentRouter.get('/profile', function(req, res, next) {
+  res.render('student-profile', { title: 'Student Profile' });
 });
 
 // Mount the student router at /student

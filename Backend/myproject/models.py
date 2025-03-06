@@ -5,6 +5,10 @@ class Student(models.Model):
     name = models.CharField(max_length=1000)
     email = models.CharField(max_length=255)
     cwid = models.CharField(max_length=8)
+    preferred_name = models.CharField(max_length=1000)
+    major = models.CharField(max_length=1000)
+    minor = models.CharField(max_length=1000)
+    interest = ArrayField(models.CharField(max_length=1000))
 
     class Meta:
         db_table = 'students'
@@ -42,32 +46,15 @@ class Mentorship(models.Model):
     def __str__(self):
         return f"{self.student.name} - {self.faculty.name}"
 
-class Meeting(models.Model):
+class MeetingLog(models.Model):
     mentorship = models.ForeignKey(Mentorship, on_delete=models.CASCADE)
-    meeting_date = models.DateField()
-    notes = models.TextField()
+    meeting_date = models.DateTimeField()
+    discussion = models.TextField()
+    mentor_notes = models.TextField()
 
     class Meta:
-        db_table = 'meeting'
+        db_table = 'meeting_log'
         managed = False  # Prevent Django from creating this table
 
     def __str__(self):
         return f"Meeting on {self.meeting_date} ({self.mentorship})"
-
-class Interest_Form(models.Model):
-    mentorship = models.ForeignKey(Mentorship, on_delete=models.CASCADE)
-    form_date = models.DateField()
-    cwid = models.CharField(max_length=8)
-    preferred_name = models.CharField(max_length=1000)
-    email = models.CharField(max_length=255)
-    major = models.CharField(max_length=1000)
-    minor = models.CharField(max_length=1000)
-    mentor_notes = models.TextField()
-    research_areas = ArrayField(models.CharField(max_length=1000))
-
-    class Meta:
-        db_table = 'interest_form'
-        managed = False  # Prevent Django from creating this table
-
-    def __str__(self):
-        return f"Interest_Form on {self.form_date} ({self.mentorship})"
