@@ -177,6 +177,56 @@ class StudentInterestFormView(APIView):
             return JsonResponse(response_data)
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+            
+    def post(self, request, student_id):
+        try:
+            # Get the data from the request
+            data = json.loads(request.body)
+            preferred_name = data.get('preferred_name', '')
+            email = data.get('email', '')
+            major = data.get('major', '')
+            minor = data.get('minor', '')
+            research_areas = data.get('research_areas', '')
+            
+            # Format research_areas as a PostgreSQL array
+            # If it's a comma-separated string, convert it to a proper PostgreSQL array format
+            if research_areas and isinstance(research_areas, str):
+                # Split by comma, trim whitespace, and filter out empty strings
+                areas_list = [area.strip() for area in research_areas.split(',') if area.strip()]
+                # Format as PostgreSQL array literal
+                research_areas = '{' + ','.join(f'"{area}"' for area in areas_list) + '}'
+            
+            # First, get the interest form ID for this student
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT if.id
+                    FROM interest_form if
+                    JOIN mentorships ms ON if.mentorship_id = ms.id
+                    WHERE ms.student_id = %s
+                    ORDER BY if.form_date DESC
+                    LIMIT 1
+                """, [student_id])
+                result = cursor.fetchone()
+                
+                if not result:
+                    return JsonResponse({"error": "Interest form not found for the given student ID"}, status=404)
+                
+                form_id = result[0]
+                
+                # Update the interest form
+                cursor.execute("""
+                    UPDATE interest_form
+                    SET preferred_name = %s,
+                        email = %s,
+                        major = %s,
+                        minor = %s,
+                        research_areas = %s
+                    WHERE id = %s
+                """, [preferred_name, email, major, minor, research_areas, form_id])
+                
+            return JsonResponse({"success": True, "message": "Interest form updated successfully"})
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class UpdateMentorNotesView(APIView):
