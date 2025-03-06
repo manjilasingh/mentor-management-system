@@ -112,8 +112,7 @@ const checkUserRole = async (req, res, next) => {
       '/stylesheets',
       '/javascripts',
       '/images',
-      '/favicon.ico',
-      '/unauthorized'
+      '/favicon.ico'
     ];
     
     // Check if the current path starts with any of the public paths
@@ -166,6 +165,12 @@ const checkUserRole = async (req, res, next) => {
       else if (req.originalUrl === '/student') {
         return res.redirect('/student/getting-started');
       }
+    }
+    
+    // Check if the user's role and redirect accordingly
+    else if (data.role === 'unauthorized') {
+      // Redirect to login page with unauthorized message
+      return res.redirect('/login?error=unauthorized&message=Your%20email%20is%20not%20registered%20in%20our%20system.%20Please%20contact%20Dr.%20Anderson.');
     }
     
     next();

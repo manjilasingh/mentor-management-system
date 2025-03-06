@@ -50,6 +50,15 @@
             margin-top: 15px;
             display: none;
         }
+        .unauthorized-message {
+            color: #fd7e14;
+            background-color: #fff3cd;
+            border: 1px solid #ffecb5;
+            border-radius: 5px;
+            padding: 10px;
+            margin-top: 15px;
+            display: none;
+        }
     </style>
 </head>
 <body>
@@ -73,6 +82,9 @@
                         <div class="error-message" id="error-message">
                             There was a problem with the login process. Please try again.
                         </div>
+                        <div class="unauthorized-message" id="unauthorized-message" style="display: none;">
+                            Your email is not registered in our system as a student or as a mentor. Please contact Dr. Anderson and she will add you to the system.
+                        </div>
                     </div>
                 </div>
             </div>
@@ -84,7 +96,21 @@
         function checkForErrors() {
             const urlParams = new URLSearchParams(window.location.search);
             if (urlParams.has('error')) {
-                document.getElementById('error-message').style.display = 'block';
+                const errorType = urlParams.get('error');
+                
+                if (errorType === 'unauthorized') {
+                    // Show unauthorized message
+                    const unauthorizedMsg = document.getElementById('unauthorized-message');
+                    unauthorizedMsg.style.display = 'block';
+                    
+                    // Use custom message if provided
+                    if (urlParams.has('message')) {
+                        unauthorizedMsg.textContent = decodeURIComponent(urlParams.get('message'));
+                    }
+                } else {
+                    // Show general error message
+                    document.getElementById('error-message').style.display = 'block';
+                }
             }
         }
         

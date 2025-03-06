@@ -87,8 +87,10 @@ def microsoft_callback(request):
                 # Redirect mentors to the getting-started page
                 return redirect('http://localhost:3000/mentor/getting-started')
             
-            # If not found in either table, redirect to unauthorized page
-            return redirect('http://localhost:3000/unauthorized?message=Please contact Dr. Anderson')
+            # If not found in either table, log out and redirect to login page with warning
+            # Clear the session
+            request.session.flush()
+            return redirect('http://localhost:3000/login?error=unauthorized&message=Your%20email%20is%20not%20registered%20in%20our%20system.%20Please%20contact%20Dr.%20Anderson.')
 
     except requests.exceptions.RequestException as e:
         print(f"Profile fetch error: {str(e)}")
