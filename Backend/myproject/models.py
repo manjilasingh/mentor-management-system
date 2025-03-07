@@ -3,12 +3,11 @@ from django.contrib.postgres.fields import ArrayField
 
 class Student(models.Model):
     name = models.CharField(max_length=1000)
-    email = models.CharField(max_length=255)
+    email = models.EmailField()
     cwid = models.CharField(max_length=8)
-    preferred_name = models.CharField(max_length=1000)
+    preferred_name = models.CharField(max_length=1000, null=True, blank=True)
     major = models.CharField(max_length=1000)
-    minor = models.CharField(max_length=1000)
-    interest = ArrayField(models.CharField(max_length=1000))
+    minor = models.CharField(max_length=1000, null=True, blank=True)
 
     class Meta:
         db_table = 'students'
@@ -49,7 +48,7 @@ class Mentorship(models.Model):
 class MeetingLog(models.Model):
     mentorship = models.ForeignKey(Mentorship, on_delete=models.CASCADE)
     meeting_date = models.DateTimeField()
-    discussion = models.TextField()
+    student_notes = models.TextField()
     mentor_notes = models.TextField()
 
     class Meta:

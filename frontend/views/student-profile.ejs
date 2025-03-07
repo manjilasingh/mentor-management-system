@@ -99,7 +99,7 @@
             
             <div class="form-group mb-3">
               <label for="research-areas" class="form-label">Research Interests (comma separated)</label>
-              <textarea class="form-control" id="research-areas" name="interest" rows="3"></textarea>
+              <textarea class="form-control" id="research-areas" name="interests" rows="3"></textarea>
             </div>
           </form>
         </div>
@@ -145,7 +145,7 @@
           document.getElementById('display-minor').textContent = studentData.minor || 'N/A';
           
           // Format research areas for display
-          const researchAreas = studentData.interest || [];
+          const researchAreas = studentData.interests || [];
           document.getElementById('display-research-areas').textContent = 
             Array.isArray(researchAreas) ? researchAreas.join(', ') : researchAreas;
           
@@ -198,7 +198,7 @@
             preferred_name: preferredName,
             major: major,
             minor: minor,
-            interest: researchAreas
+            interests: researchAreas
           };
           
           // Send update request

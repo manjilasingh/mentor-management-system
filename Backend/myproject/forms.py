@@ -1,4 +1,5 @@
 from django import forms
+from .models import Student, Mentor, Mentorship, MeetingLog
 
 class InterestForm(forms.Form):
     # name = forms.CharField(max_length=100)
@@ -15,3 +16,8 @@ class InterestForm(forms.Form):
     about = forms.CharField(max_length=10000)
     #interests = forms.MultipleChoiceField()
     interests = forms.CharField(max_length=10000)
+
+class StudentForm(forms.ModelForm):
+    class Meta:
+        model = Student
+        fields = ['name', 'email', 'cwid', 'preferred_name', 'major', 'minor']

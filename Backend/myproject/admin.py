@@ -3,8 +3,8 @@ from .models import Student, Mentor, Mentorship, MeetingLog
 
 @admin.register(Student)
 class StudentAdmin(admin.ModelAdmin):
-    list_display = ('id', 'name', 'email', 'cwid', 'preferred_name', 'major', 'minor', 'interest')
-    search_fields = ('name', 'email', 'cwid', 'preferred_name', 'major', 'minor', 'interest')
+    list_display = ('id', 'name', 'email', 'cwid', 'preferred_name', 'major', 'minor')
+    search_fields = ('name', 'email', 'cwid', 'preferred_name', 'major', 'minor')
 
 @admin.register(Mentor)
 class MentorAdmin(admin.ModelAdmin):
@@ -17,6 +17,6 @@ class MentorshipAdmin(admin.ModelAdmin):
 
 @admin.register(MeetingLog)
 class MeetingLogAdmin(admin.ModelAdmin):
-    list_display = ('id', 'mentorship', 'meeting_date', 'discussion', 'mentor_notes')
+    list_display = ('id', 'mentorship', 'meeting_date', 'student_notes', 'mentor_notes')
     list_filter = ('meeting_date',)
-    search_fields = ('discussion', 'mentor_notes',)
+    search_fields = ('student_notes', 'mentor_notes',)

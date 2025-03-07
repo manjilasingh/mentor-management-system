@@ -15,7 +15,7 @@ class StudentListView(APIView):
     def get(self, request):
         with connection.cursor() as cursor:
             # Include all student fields in the SELECT query
-            cursor.execute("SELECT id, name, email, cwid, preferred_name, major, minor, interest FROM Students")
+            cursor.execute("SELECT id, name, email, cwid, preferred_name, major, minor FROM Students")
             students = [
                 {
                     "id": row[0], 
@@ -24,8 +24,7 @@ class StudentListView(APIView):
                     "cwid": row[3],
                     "preferred_name": row[4],
                     "major": row[5],
-                    "minor": row[6],
-                    "interest": row[7]
+                    "minor": row[6]
                 } 
                 for row in cursor.fetchall()
             ]
@@ -78,7 +77,7 @@ class AddMeetingLogView(APIView):
         try:
             data = json.loads(request.body)
             mentorship_id = data.get('mentorship_id')
-            discussion = data.get('discussion')
+            student_notes = data.get('student_notes')
             mentor_notes = data.get('mentor_notes')
             meeting_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
         except Exception as e:
@@ -92,9 +91,9 @@ class AddMeetingLogView(APIView):
         # Save to database
         with connection.cursor() as cursor:
             cursor.execute("""
-                INSERT INTO meeting_log (mentorship_id, meeting_date, discussion, mentor_notes)
+                INSERT INTO meeting_log (mentorship_id, meeting_date, student_notes, mentor_notes)
                 VALUES (%s, %s, %s, %s) RETURNING id
-            """, [mentorship_id, meeting_date, discussion, mentor_notes])
+            """, [mentorship_id, meeting_date, student_notes, mentor_notes])
             meeting_id = cursor.fetchone()[0]
         
         return JsonResponse({"message": "Meeting log added successfully", "meeting_id": meeting_id})
@@ -104,7 +103,7 @@ class StudentDetailsView(APIView):
     def get(self, request, student_id):
         with connection.cursor() as cursor:
             cursor.execute("""
-                SELECT s.id, s.name, s.email, s.cwid, s.preferred_name, s.major, s.minor, s.interest
+                SELECT s.id, s.name, s.email, s.cwid, s.preferred_name, s.major, s.minor
                 FROM students s
                 WHERE s.id = %s
             """, [student_id])
@@ -118,8 +117,7 @@ class StudentDetailsView(APIView):
                     "cwid": student[3],
                     "preferred_name": student[4],
                     "major": student[5],
-                    "minor": student[6],
-                    "interest": student[7]
+                    "minor": student[6]
                 }
                 return Response(student_data)
             else:
@@ -131,14 +129,6 @@ class StudentDetailsView(APIView):
             preferred_name = data.get('preferred_name', '')
             major = data.get('major', '')
             minor = data.get('minor', '')
-            interest = data.get('interest', '')
-            
-            # Format interest as a PostgreSQL array
-            if interest and isinstance(interest, str):
-                # Split by comma, trim whitespace, and filter out empty strings
-                areas_list = [area.strip() for area in interest.split(',') if area.strip()]
-                # Format as PostgreSQL array literal
-                interest = '{' + ','.join(f'"{area}"' for area in areas_list) + '}'
             
             # Update the student record
             with connection.cursor() as cursor:
@@ -146,10 +136,9 @@ class StudentDetailsView(APIView):
                     UPDATE students
                     SET preferred_name = %s,
                         major = %s,
-                        minor = %s,
-                        interest = %s
+                        minor = %s
                     WHERE id = %s
-                """, [preferred_name, major, minor, interest, student_id])
+                """, [preferred_name, major, minor, student_id])
                 
             return JsonResponse({"success": True, "message": "Student details updated successfully"})
         except Exception as e:
@@ -162,7 +151,7 @@ class MeetingLogListView(APIView):
             with connection.cursor() as cursor:
                 # Query to get all meeting logs for a mentorship
                 cursor.execute("""
-                    SELECT id, meeting_date, discussion, mentor_notes
+                    SELECT id, meeting_date, student_notes, mentor_notes
                     FROM meeting_log
                     WHERE mentorship_id = %s
                     ORDER BY meeting_date DESC
@@ -171,7 +160,7 @@ class MeetingLogListView(APIView):
                     {
                         "id": row[0],
                         "meeting_date": row[1],
-                        "discussion": row[2],
+                        "student_notes": row[2],
                         "mentor_notes": row[3]
                     }
                     for row in cursor.fetchall()
@@ -187,11 +176,11 @@ class UpdateMeetingLogView(APIView):
         try:
             # Parse JSON data
             data = json.loads(request.body)
-            discussion = data.get('discussion')
+            student_notes = data.get('student_notes')
             mentor_notes = data.get('mentor_notes')
             
-            if not mentor_notes and not discussion:
-                return JsonResponse({"error": "Discussion or mentor notes are required."}, status=400)
+            if not mentor_notes and not student_notes:
+                return JsonResponse({"error": "Student notes or mentor notes are required."}, status=400)
             
             # Ensure user is logged in
             user = request.session.get('user')
@@ -202,10 +191,10 @@ class UpdateMeetingLogView(APIView):
             with connection.cursor() as cursor:
                 cursor.execute("""
                     UPDATE meeting_log
-                    SET discussion = COALESCE(%s, discussion),
+                    SET student_notes = COALESCE(%s, student_notes),
                         mentor_notes = COALESCE(%s, mentor_notes)
                     WHERE id = %s
-                """, [discussion, mentor_notes, meeting_id])
+                """, [student_notes, mentor_notes, meeting_id])
                 
             return JsonResponse({"success": True, "message": "Meeting log updated successfully"})
         except Exception as e:

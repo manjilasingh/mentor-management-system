@@ -227,18 +227,18 @@
                         minor = interestForm.minor || '';
                         
                         // Process Interests
-                        if (interestForm.interest) {
+                        if (interestForm.interests) {
                             try {
                                 // Try to parse as JSON if it's a string
-                                if (typeof interestForm.interest === 'string') {
-                                    researchAreas = JSON.parse(interestForm.interest);
+                                if (typeof interestForm.interests === 'string') {
+                                    researchAreas = JSON.parse(interestForm.interests);
                                 } else {
                                     // If it's already an object
-                                    researchAreas = interestForm.interest;
+                                    researchAreas = interestForm.interests;
                                 }
                             } catch (e) {
                                 // If parsing fails, just use as is
-                                researchAreas = interestForm.interest;
+                                researchAreas = interestForm.interests;
                             }
                         }
                     }
@@ -335,19 +335,19 @@
                 
                 // Format Interests (assuming it's a JSON string)
                 let researchAreas = 'N/A';
-                if (interestForm.interest) {
+                if (interestForm.interests) {
                     try {
                         // Try to parse as JSON if it's a string
-                        if (typeof interestForm.interest === 'string') {
-                            const areas = JSON.parse(interestForm.interest);
+                        if (typeof interestForm.interests === 'string') {
+                            const areas = JSON.parse(interestForm.interests);
                             researchAreas = areas.join(', ');
                         } else {
                             // If it's already an array
-                            researchAreas = Object.values(interestForm.interest).join(', ');
+                            researchAreas = Object.values(interestForm.interests).join(', ');
                         }
                     } catch (e) {
                         // If parsing fails, just use as is
-                        researchAreas = interestForm.interest;
+                        researchAreas = interestForm.interests;
                     }
                 }
                 document.getElementById('student-research-areas').textContent = researchAreas;
@@ -375,7 +375,7 @@
                                 <thead>
                                     <tr>
                                         <th style="width: 25%">Date</th>
-                                        <th style="width: 35%">Discussion</th>
+                                        <th style="width: 35%">Student Notes</th>
                                         <th style="width: 40%">Mentor Notes</th>
                                     </tr>
                                 </thead>
@@ -394,7 +394,7 @@
                                 
                                 row.innerHTML = `
                                     <td>${formattedDate}</td>
-                                    <td>${meeting.discussion || 'N/A'}</td>
+                                    <td>${meeting.student_notes || 'N/A'}</td>
                                     <td>${meeting.mentor_notes || 'N/A'}</td>
                                 `;
                                 
