@@ -29,7 +29,7 @@
   <script>
     async function fetchMentorDetails() {
       try {
-          const response = await fetch('http://localhost:8000/authapp/api/mentor/', {
+          const response = await fetch('/authapp/api/mentor/', {
               credentials: 'include',  // Include cookies for session-based auth
           });
           if (!response.ok) {

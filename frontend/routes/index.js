@@ -44,6 +44,11 @@ studentRouter.get('/profile', function(req, res, next) {
   res.render('student-profile', { title: 'Student Profile' });
 });
 
+// Route for my profile
+studentRouter.get('/my-profile', function(req, res, next) {
+  res.render('my-profile', { title: 'My Profile' });
+});
+
 // Mount the student router at /student
 router.use('/student', studentRouter);
 

@@ -143,6 +143,27 @@ class StudentDetailsView(APIView):
             return JsonResponse({"success": True, "message": "Student details updated successfully"})
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)
+            
+    def put(self, request, student_id):
+        try:
+            data = json.loads(request.body)
+            preferred_name = data.get('preferred_name', '')
+            major = data.get('major', '')
+            minor = data.get('minor', '')
+            
+            # Update the student record
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE students
+                    SET preferred_name = %s,
+                        major = %s,
+                        minor = %s
+                    WHERE id = %s
+                """, [preferred_name, major, minor, student_id])
+                
+            return JsonResponse({"success": True, "message": "Student details updated successfully"})
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
 
 @method_decorator(csrf_exempt, name='dispatch')
 class MeetingLogListView(APIView):

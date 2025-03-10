@@ -10,7 +10,7 @@ var usersRouter = require('./routes/users');
 const expressLayouts = require('express-ejs-layouts');
 const helmet = require('helmet');
 const { requireAuth, checkUserRole } = require('./middleware/auth');
-
+const apiProxyRouter = require('./routes/api-proxy');
 
 var app = express();
 
@@ -64,8 +64,6 @@ app.use(
   })
 );
 
-
-
 app.use(logger('dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
@@ -88,6 +86,10 @@ app.use(requireAuth);
 
 // Apply role check middleware after authentication
 app.use(checkUserRole);
+
+// Mount API proxy router
+app.use('/api', apiProxyRouter);
+app.use('/authapp', apiProxyRouter);
 
 // Middleware to select the appropriate layout based on the URL
 app.use((req, res, next) => {
