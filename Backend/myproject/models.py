@@ -48,6 +48,7 @@ class Mentorship(models.Model):
 class MeetingLog(models.Model):
     mentorship = models.ForeignKey(Mentorship, on_delete=models.CASCADE)
     meeting_date = models.DateTimeField()
+    interest_summary = ArrayField(models.CharField(max_length=1000))
     student_notes = models.TextField()
     mentor_notes = models.TextField()
 

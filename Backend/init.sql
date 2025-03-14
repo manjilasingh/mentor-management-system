@@ -30,6 +30,7 @@ CREATE TABLE meeting_log (
     id SERIAL PRIMARY KEY,
     mentorship_id INT REFERENCES mentorships(id),
     meeting_date TIMESTAMP,
+    interest_summary TEXT[],
     student_notes TEXT,
     mentor_notes TEXT
 );
@@ -59,13 +60,13 @@ INSERT INTO mentorships (id, student_id, faculty_id) VALUES
 (4, 4, 4),
 (5, 5, 5);
 
-INSERT INTO meeting_log (id, mentorship_id, meeting_date, student_notes, mentor_notes) VALUES
-(1, 1, '2025-01-01 14:00:00', 'Initial meeting to discuss career goals and academic progress', 'Student is interested in pursuing research opportunities'),
-(2, 2, '2025-01-01 15:30:00', 'Discussed coursework and assignments', 'Student needs help with cryptography concepts'),
-(3, 3, '2025-01-02 10:00:00', 'Discussed research interests', 'Student is interested in joining a research project'),
-(4, 4, '2025-01-03 13:00:00', 'Discussed extracurricular activities', 'Student is looking for cybersecurity club recommendations'),
-(5, 5, '2025-01-04 11:00:00', 'Discussed time management strategies', 'Student is struggling with assignment deadlines'),
-(6, 1, '2025-01-04 11:00:00', 'Discussed time management strategies', 'Student is struggling with assignment deadlines');
+INSERT INTO meeting_log (id, mentorship_id, meeting_date, interest_summary, student_notes, mentor_notes) VALUES
+(1, 1, '2025-01-01 14:00:00', '{"Career Opportunities", "Getting Involved with Research"}', 'Initial meeting to discuss career goals and academic progress', 'Student is interested in pursuing research opportunities'),
+(2, 2, '2025-01-01 15:30:00', '{"Tutoring"}', 'Discussed coursework and assignments', 'Student needs help with cryptography concepts'),
+(3, 3, '2025-01-02 10:00:00', '{"Getting Involved with Research"}', 'Discussed research interests', 'Student is interested in joining a research project'),
+(4, 4, '2025-01-03 13:00:00', '{"Available UA Programs (e.g., AMP)", "Others"}', 'Discussed extracurricular activities', 'Student is looking for cybersecurity club recommendations'),
+(5, 5, '2025-01-04 11:00:00', '{"Time Management", "Tutoring"}', 'Discussed time management strategies', 'Student is struggling with assignment deadlines'),
+(6, 1, '2025-01-04 11:00:00', '{"Time Management", "Tutoring"}', 'Discussed time management strategies', 'Student is struggling with assignment deadlines');
 
 --manual insertion in a sql init file like this one DOES NOT UPDATE TABLE COUNTERS!!! This must be done MANUALLY, like in this next line
 SELECT setval('students_id_seq', (SELECT MAX(id) FROM students));
