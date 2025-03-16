@@ -11,9 +11,50 @@
                 <li>Find your assigned mentor.</li>
                 <li>Schedule your first meeting. Everyone should meet with their mentor at least once a semester. To find a time to meet with your mentor, go to the <a href="/meet-my-mentor">Meet with My Mentor</a> tab.</li>
                 <li>During mentor meetings, you will be asked to fill out forms so your mentor can learn how to help you better. These can be completed in the <a href="/info-form">Info Form</a> tab.</li>
+                <li><b>Only for mentors</b>: To add multiple students at once, upload an XLSX file with student details (for now: cwid, name, email and mentor name).</li>
             </ol>
         </div>
         
-        <a class="btn btn-primary btn-xl" href="/register">Sign Up Now</a>
+        <div class="upload-section text-center mt-4">
+            <label for="fileInput" class="btn btn-outline-secondary btn-lg">
+                <i class="fas fa-file-upload"></i> Choose XLSX File
+            </label>
+            <input type="file" id="fileInput" accept=".xlsx" class="d-none">
+            
+            <button class="btn btn-primary btn-lg" id="uploadButton">
+                <i class="fas fa-cloud-upload-alt"></i> Upload XLSX
+            </button>
+            
+            <p id="fileName" class="text-muted mt-2"></p>
+        </div>
     </div>
 </body>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        document.getElementById("uploadButton").addEventListener("click", uploadFile);
+    });
+    
+    function uploadFile() {
+        const fileInput = document.getElementById("fileInput");
+    
+        if (fileInput.files.length === 0) {
+            alert("Please select a CSV file before uploading.");
+            return;
+        }
+    
+        const formData = new FormData();
+        console.log("test line before append");
+        formData.append("file", fileInput.files[0]);
+        console.log("test line after append");
+    
+        fetch("http://127.0.0.1:8000/api/upload-csv/", {
+            method: "POST",
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => console.log(data))
+        .catch(error => console.error("Error:", error));
+    }
+    
+</script>

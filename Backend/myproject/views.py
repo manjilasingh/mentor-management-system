@@ -10,7 +10,11 @@ from django.shortcuts import render
 from django.http import HttpResponse
 from .forms import InterestForm
 from datetime import date
-from django.shortcuts import redirect
+import io
+import openpyxl
+from django.http import JsonResponse
+from django.views.decorators.csrf import csrf_exempt
+from .models import Student, Mentor, Mentorship
 
 class StudentListView(APIView):
     def get(self, request):
@@ -182,3 +186,48 @@ class AddMeetingView(APIView):
             meeting_id = cursor.fetchone()[0]
         
         return JsonResponse({"message": "Meeting added successfully", "meeting_id": meeting_id})
+    
+@csrf_exempt
+def upload_csv(request):
+    if request.method == "POST" and request.FILES.get("file"):
+        file = request.FILES["file"]
+        print(f"Received file: {file.name}, size: {file.size} bytes")
+        try:
+            wb = openpyxl.load_workbook(io.BytesIO(file.read()))
+            sheet = wb.active  # Get the first sheet
+
+            errors = []
+            success_count = 0
+
+            # Skip the header row
+            for row in sheet.iter_rows(min_row=2, values_only=True):
+                try:
+                    cwid, student_name, student_email, mentor_name = row
+
+                    # Create or get the student
+                    student, created = Student.objects.get_or_create(
+                        cwid=str(cwid).strip(),
+                        defaults={"name": student_name.strip(), "email": student_email.strip()},
+                    )
+                    # Ensure the mentor exists
+                    mentor = Mentor.objects.filter(name=mentor_name).first()
+                    if not mentor:
+                        errors.append(f"Mentor '{mentor_name}' not found. Skipping student '{student_name}'.")
+                        continue
+
+
+                    # Create mentorship relation
+                    Mentorship.objects.get_or_create(student=student, faculty=mentor)
+
+                    success_count += 1
+
+                except Exception as e:
+                    errors.append(str(e))
+
+            response_data = {"message": f"Processed {success_count} students.", "errors": errors}
+            return JsonResponse(response_data)
+
+        except Exception as e:
+            return JsonResponse({"error": f"Invalid XLSX file: {str(e)}"}, status=400)
+
+    return JsonResponse({"error": "Invalid request"}, status=400)
