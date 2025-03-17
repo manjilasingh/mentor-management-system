@@ -17,6 +17,6 @@ class MentorshipAdmin(admin.ModelAdmin):
 
 @admin.register(MeetingLog)
 class MeetingLogAdmin(admin.ModelAdmin):
-    list_display = ('id', 'mentorship', 'meeting_date', 'student_notes', 'mentor_notes')
+    list_display = ('id', 'mentorship', 'meeting_date', 'interest_summary', 'student_notes', 'mentor_notes')
     list_filter = ('meeting_date',)
-    search_fields = ('student_notes', 'mentor_notes',)
+    search_fields = ('interest_summary', 'student_notes', 'mentor_notes',)

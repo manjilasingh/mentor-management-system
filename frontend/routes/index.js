@@ -49,6 +49,9 @@ studentRouter.get('/my-profile', function(req, res, next) {
   res.render('my-profile', { title: 'My Profile' });
 });
 
+const meetingLogRoute = require('./meeting-log');
+studentRouter.use('/meeting-log', meetingLogRoute);
+
 // Mount the student router at /student
 router.use('/student', studentRouter);
 

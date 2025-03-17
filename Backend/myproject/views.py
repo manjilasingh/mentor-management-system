@@ -73,30 +73,114 @@ class MentorListView(APIView):
 
 @method_decorator(csrf_exempt, name='dispatch')
 class AddMeetingLogView(APIView):
+    # def post(self, request):
+    #     try:
+    #         data = json.loads(request.body)
+    #         mentorship_id = data.get('mentorship_id')
+    #         student_notes = data.get('student_notes')
+    #         mentor_notes = data.get('mentor_notes')
+    #         meeting_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    #     except Exception as e:
+    #         return JsonResponse({"error": "Invalid data format."}, status=400)
+        
+    #     # Ensure user is logged in
+    #     user = request.session.get('user')
+    #     if not user:
+    #         return JsonResponse({"error": "Not logged in."}, status=401)
+                
+    #     # Save to database
+    #     with connection.cursor() as cursor:
+    #         cursor.execute("""
+    #             INSERT INTO meeting_log (mentorship_id, meeting_date, student_notes, mentor_notes)
+    #             VALUES (%s, %s, %s, %s) RETURNING id
+    #         """, [mentorship_id, meeting_date, student_notes, mentor_notes])
+    #         meeting_id = cursor.fetchone()[0]
+        
+    #     return JsonResponse({"message": "Meeting log added successfully", "meeting_id": meeting_id})
     def post(self, request):
         try:
+            # data = json.loads(request.body)
+            # meeting_date = data.get('meeting_date')
+            # notes = data.get('notes')
             data = json.loads(request.body)
-            mentorship_id = data.get('mentorship_id')
-            student_notes = data.get('student_notes')
-            mentor_notes = data.get('mentor_notes')
-            meeting_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            cwid = data.get('cwid')
+            preferred_name = data.get('preferredName')
+            email = data.get('email')
+            major = data.get('primaryMajor')
+            minor = data.get('minor')
+            student_notes = data.get('about')
+            raw_interest_summary = data.get('interests')
+            # rawDate = date.today()
+            # form_date = rawDate.strftime("%Y-%m-%d")
+            form_date = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+            raw_interest_summary = raw_interest_summary.replace("'", '"')
+            interest_summary = "{" + raw_interest_summary + "}"
         except Exception as e:
             return JsonResponse({"error": "Invalid data format."}, status=400)
-        
-        # Ensure user is logged in
+        # Ensure user is logged in (similar to get_mentor_details)
         user = request.session.get('user')
         if not user:
             return JsonResponse({"error": "Not logged in."}, status=401)
-                
-        # Save to database
+        
+        with connection.cursor() as findStudentCursor:
+            findStudentCursor.execute("""
+                SELECT st.id 
+                FROM students st
+                WHERE st.email = %s
+            """, [email])
+            student = findStudentCursor.fetchone()
+            if student is None:
+                return JsonResponse({"error":"student is not in database"}, status=400)
+            # student_id = findStudentCursor.fetchone()[0]
+            student_id = student[0]
+            # if student_id is None:
+            #     return JsonResponse({"error":"student is not in database"}, status=400)
+
+        with connection.cursor() as findMentorshipCursor:
+            findMentorshipCursor.execute("""
+                SELECT ms.id 
+                FROM mentorships ms
+                WHERE ms.student_id = %s
+            """, [student_id])
+            mentorship = findMentorshipCursor.fetchone()
+            if mentorship is None:
+                return JsonResponse({"error":"student does not have an assigned mentor"}, status=400)
+            mentorship_id = mentorship[0]
+            # mentorship_id = findMentorshipCursor.fetchone()[0]
+            # if mentorship_id is None:
+            #     return JsonResponse({"error":"student does not have an assigned mentor"}, status=400)
+        
+        # fetch the most recent meeting log
+        # if another form was submitted the same day, do not allow submission. do this to prevent overloading the server
+
+        # FIXME: add recent meeting form check
+
+
+        # update the student entry in the database 
+        # should we check to see if anything has changed first? 
+        # right now cwid and email is in the form, should I not let them update that? 
+
+        with connection.cursor() as studentUpdateCursor:
+                studentUpdateCursor.execute("""
+                    UPDATE students
+                    SET preferred_name = COALESCE(%s, preferred_name),
+                        cwid = COALESCE(%s, cwid),
+                        email = COALESCE(%s, email),
+                        major = COALESCE(%s, major),
+                        minor = COALESCE(%s, minor)
+                    WHERE id = %s
+                """, [preferred_name, cwid, email, major, minor, student_id])
+
+        # add meeting log to database
         with connection.cursor() as cursor:
             cursor.execute("""
-                INSERT INTO meeting_log (mentorship_id, meeting_date, student_notes, mentor_notes)
-                VALUES (%s, %s, %s, %s) RETURNING id
-            """, [mentorship_id, meeting_date, student_notes, mentor_notes])
-            meeting_id = cursor.fetchone()[0]
-        
-        return JsonResponse({"message": "Meeting log added successfully", "meeting_id": meeting_id})
+                INSERT INTO meeting_log (mentorship_id, meeting_date, interest_summary, student_notes)
+                VALUES ('%s', %s, %s, %s) RETURNING id
+            """, [mentorship_id, form_date, interest_summary, student_notes])
+            form_id = cursor.fetchone()[0]
+        #return HttpResponse("Data submitted successfully!")
+        # return redirect('http://localhost:3000')
+        return JsonResponse({"message": "Meeting added successfully", "form_id": form_id})
         
 @method_decorator(csrf_exempt, name='dispatch')
 class StudentDetailsView(APIView):
@@ -172,7 +256,7 @@ class MeetingLogListView(APIView):
             with connection.cursor() as cursor:
                 # Query to get all meeting logs for a mentorship
                 cursor.execute("""
-                    SELECT id, meeting_date, student_notes, mentor_notes
+                    SELECT id, meeting_date, interest_summary, student_notes, mentor_notes
                     FROM meeting_log
                     WHERE mentorship_id = %s
                     ORDER BY meeting_date DESC
@@ -181,8 +265,9 @@ class MeetingLogListView(APIView):
                     {
                         "id": row[0],
                         "meeting_date": row[1],
-                        "student_notes": row[2],
-                        "mentor_notes": row[3]
+                        "interest_summary": row[2],
+                        "student_notes": row[3],
+                        "mentor_notes": row[4]
                     }
                     for row in cursor.fetchall()
                 ]
