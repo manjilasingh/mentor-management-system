@@ -1,3 +1,4 @@
+let studentData = null;
 document.getElementById("meeting-log").addEventListener("submit", async (e) => {
     e.preventDefault();
     const cwid_response = document.getElementById("cwid").value;
@@ -49,3 +50,49 @@ document.getElementById("meeting-log").addEventListener("submit", async (e) => {
         console.error("Error adding interest form:", error);
     }
   });
+
+async function fetchStudentInfo() {
+    try {
+        const roleResponse = await fetch('/authapp/api/check-user-role/', {
+            credentials: 'include',  // Include cookies for session-based auth
+        });
+
+        if (!roleResponse.ok) {
+            throw new Error('Failed to check user role.');
+        }
+
+        const data =  await roleResponse.json();
+
+        if (data.role !== 'student'){
+            throw new Error('User is not student');
+        }
+
+        const detailsResponse = await fetch(`/api/student/${data.id}/details/`, {
+            credentials: 'include',  // Include cookies for session-based auth
+        });
+          
+        if (!detailsResponse.ok) {
+            throw new Error('Failed to fetch student details.');
+        }
+          
+        return await detailsResponse.json();
+
+    } catch (error) {
+        console.error("Error loading student: ", error);
+        return null;
+    }
+    
+}
+
+async function populateForm() {
+    studentData = await fetchStudentInfo();
+
+    document.getElementById('cwid').value = studentData.cwid;
+    document.getElementById('preferredName').value = studentData.preferred_name;
+    document.getElementById('email').value = studentData.email;
+    document.getElementById('primaryMajor').value = studentData.major;
+    document.getElementById('minor').value = studentData.minor;
+
+}
+
+populateForm();
