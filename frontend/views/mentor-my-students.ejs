@@ -443,7 +443,7 @@
                   <td>
                     <div class="mentor-notes-display">${meeting.mentor_notes || 'N/A'}</div>
                     <div class="mentor-notes-edit" style="display: none;">
-                      <textarea class="form-control mentor-notes-textarea" rows="3">${meeting.mentor_notes || ''}</textarea>
+                      <textarea class="form-control mentor-notes-textarea" rows="3" maxlength="2500">${meeting.mentor_notes || ''}</textarea>
                       <div class="mt-2 d-flex justify-content-end">
                         <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Cancel</button>
                         <button class="btn btn-sm btn-primary save-notes-btn">Save</button>
