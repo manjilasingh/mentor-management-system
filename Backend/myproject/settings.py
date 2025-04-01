@@ -54,6 +54,9 @@ AUTHENTICATION_BACKENDS = [
        'django.contrib.auth.backends.ModelBackend',
 ]
 
+#reset failed login attempts after 1 minute
+AXES_COOLOFF_TIME = 0.01
+
 # Allow all origins (for development only)
 CORS_ALLOW_ALL_ORIGINS = True
 CSRF_TRUSTED_ORIGINS = ['http://*.127.0.0', 'http://localhost:3000']
