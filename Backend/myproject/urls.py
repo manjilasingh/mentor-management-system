@@ -3,7 +3,7 @@ from django.urls import path, include
 from .views import (
     StudentListView, MentorListView, MentorByStudentView, 
     StudentDetailsView, MeetingLogListView, AddMeetingLogView, 
-    UpdateMeetingLogView, StudentMentorshipView
+    UpdateMeetingLogView, StudentMentorshipView, MentorDetailsView
 )
 
 urlpatterns = [
@@ -17,6 +17,8 @@ urlpatterns = [
     path('api/mentorship/<int:mentorship_id>/meetings/', MeetingLogListView.as_view(), name='meeting-log-list'),
     path('api/meeting/add/', AddMeetingLogView.as_view(), name='add-meeting-log'),
     path('api/meeting/<int:meeting_id>/update/', UpdateMeetingLogView.as_view(), name='update-meeting-log'),
+    path('api/mentor/<int:mentor_id>/details/', MentorDetailsView.as_view(), name='mentor-details'),
+    path('api/mentor/<int:mentor_id>/update/', MentorDetailsView.as_view(), name='mentor-update'),
     path('authapp/', include('authapp.urls')),
 ]
 

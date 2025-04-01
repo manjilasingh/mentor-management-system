@@ -198,3 +198,32 @@ def check_user_role(request):
             
     except Exception as e:
         return JsonResponse({"error": str(e)}, status=500)
+
+@api_view(['GET'])
+def get_current_mentor(request):
+    # Check if the user is logged in
+    user = request.session.get('user')
+    if not user:
+        return JsonResponse({"error": "Not logged in."}, status=401)
+
+    email = user['email']
+
+    try:
+        # Check if the email is in the mentors table
+        with connection.cursor() as cursor:
+            cursor.execute("SELECT id FROM mentors WHERE email = %s", [email])
+            mentor = cursor.fetchone()
+            
+            if mentor:
+                mentor_id = mentor[0]
+                # Fetch the mentor's details
+                mentor_response = requests.get(f"http://localhost:8000/api/mentor/{mentor_id}/details/")
+                if not mentor_response.ok:
+                    return JsonResponse({"error": "Failed to fetch mentor details."}, status=500)
+
+                return JsonResponse(mentor_response.json())
+            else:
+                return JsonResponse({"error": "User is not a mentor."}, status=403)
+            
+    except Exception as e:
+        return JsonResponse({"error": str(e)}, status=500)

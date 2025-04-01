@@ -77,6 +77,11 @@ mentorRouter.get('/welcome', function(req, res, next) {
   res.render('welcome', { title: 'Welcome', layout: 'layouts/mentor' });
 });
 
+// Add mentor profile route
+mentorRouter.get('/profile', function(req, res, next) {
+  res.render('mentor-profile', { title: 'Mentor Profile', layout: 'layouts/mentor' });
+});
+
 // Mentor dashboard (root of mentor routes) - use custom mentor index view
 mentorRouter.get('/', function(req, res, next) {
   res.render('mentor-index', { title: 'Mentor Dashboard', isMentor: true, layout: 'layouts/mentor' });
