@@ -2,3 +2,7 @@ Django>=3.2,<5.0
 psycopg2-binary
 djangorestframework
 django-cors-headers
+python-dotenv
+requests
+openpyxl
+uwsgi

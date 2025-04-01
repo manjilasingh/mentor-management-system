@@ -29,6 +29,9 @@ services:
       - DB_PASSWORD=mypassword
       - DB_HOST=db
       - DB_PORT=5432
+      - IP=127.0.0.1
+      - SSL_CERT=${SSL_CERT}
+      - SSL_KEY=${SSL_KEY}
     depends_on:
       db:
         condition: service_healthy
@@ -36,16 +39,26 @@ services:
       - "8000:8000"
     networks:
       - app-network
+    volumes:
+      - ./selfsigned.crt:/app/selfsigned.crt  # Map to app directory
+      - ./selfsigned.key:/app/selfsigned.key
 
   frontend:
     build: ./frontend
     container_name: my_frontend
+    environment:
+      - IP=127.0.0.1
+      - SSL_CERT=${SSL_CERT}
+      - SSL_KEY=${SSL_KEY}
     ports:
       - "3000:3000"
     depends_on:
       - backend
     networks:
       - app-network
+    volumes:
+      - ./selfsigned.crt:/usr/src/app/selfsigned.crt  # Map to app directory
+      - ./selfsigned.key:/usr/src/app/selfsigned.key
 
 volumes:
   pgdata:

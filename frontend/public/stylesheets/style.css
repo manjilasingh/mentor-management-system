@@ -6,3 +6,109 @@ body {
 a {
   color: #00B7FF;
 }
+
+/* Mentor Dashboard Styles */
+.mentor-dashboard-section {
+  padding: 5rem 0;
+}
+
+.mentor-dashboard-card {
+  border-radius: 0.5rem;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  height: 100%;
+}
+
+.mentor-dashboard-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+}
+
+.mentor-dashboard-card .card-body {
+  padding: 2rem;
+}
+
+.mentor-dashboard-card .card-title {
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+.mentor-dashboard-card .btn {
+  margin-top: 1rem;
+}
+
+/* Student Card Styles */
+.hover-shadow-lg {
+  transition: box-shadow 0.3s ease;
+}
+
+.hover-shadow-lg:hover {
+  box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+}
+
+.transition-all {
+  transition: all 0.3s ease;
+}
+
+/* Student List Styles */
+#student-list, #my-students {
+  margin-top: 2rem;
+}
+
+/* Alert Styles */
+.alert-info {
+  background-color: #e3f2fd;
+  border-color: #b3e5fc;
+  color: #0277bd;
+}
+
+/* Button Styles for Mentor Actions */
+.btn-mentor {
+  background-color: #5e35b1;
+  border-color: #5e35b1;
+  color: white;
+}
+
+.btn-mentor:hover {
+  background-color: #4527a0;
+  border-color: #4527a0;
+  color: white;
+}
+
+.btn-outline-mentor {
+  border-color: #5e35b1;
+  color: #5e35b1;
+}
+
+.btn-outline-mentor:hover {
+  background-color: #5e35b1;
+  color: white;
+}
+
+/* Mentor Dashboard About Section */
+.mentor-about-section {
+  background-color: #f8f9fa;
+  padding: 3rem 0;
+  margin-top: 3rem;
+}
+
+.mentor-about-section h3 {
+  margin-bottom: 1.5rem;
+}
+
+.mentor-feature-item {
+  margin-bottom: 2rem;
+}
+
+.mentor-feature-item i {
+  font-size: 2.5rem;
+  color: #5e35b1;
+  margin-bottom: 1rem;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  .mentor-dashboard-card .card-body {
+    padding: 1.5rem;
+  }
+}

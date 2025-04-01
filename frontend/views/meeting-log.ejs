@@ -1,0 +1,179 @@
+<body class="page-section" id="meeting-log">
+    <div class="container px-4 px-lg-5">
+        <h2 class="text-center mt-0">Meeting Log</h2>
+        <hr class="divider" />
+        <!-- <form id="info-form" action="/submit-info" method="POST"> -->
+        <form id="meeting-log">
+        <!-- <form action="https://<%= process.env.IP %>:8000/api/interest_form/add_interest_form/" method="POST"> -->
+            <div class="form-group">
+                <label for="cwid">CWID</label>
+                <input type="text" id="cwid" name="cwid" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="preferredName">Preferred Name</label>
+                <input type="text" id="preferredName" name="preferredName" class="form-control" required>
+            </div>
+            
+            <div class="form-group">
+                <label for="email">University Email</label>
+                <input type="email" id="email" name="email" class="form-control" required>
+            </div>
+
+            <!-- <div class="form-group">
+                <label for="email">University Email</label>
+                <input type="text" id="email" name="email" class="form-control" required>
+            </div> -->
+            
+            <div class="form-group">
+                <label for="primaryMajor">Primary Major</label>
+                <select id="primaryMajor" name="primaryMajor" class="form-control" required>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Cybersecurity">Cybersecurity</option>
+                </select>
+            </div>
+
+            <!-- <div class="form-group">
+                <label for="primaryMajor">Primary Major</label>
+                <input type="text" id="primaryMajor" name="primaryMajor" class="form-control">
+            </div> -->
+            
+            <div class="form-group">
+                <label for="minor">Minor</label>
+                <input type="text" id="minor" name="minor" class="form-control">
+            </div>
+            
+            <div class="form-group">
+                <label for="about">What do you want me to know about you? What did we talk about?</label>
+                <textarea id="about" name="about" class="form-control" required></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="interests">What information are you interested in? Select all that we discussed or you would like to discuss in the future.</label>
+                <select id="interests" name="interests" class="form-control" multiple required>
+                    <option value="" disabled selected>Select topics of interest</option>
+                    <option value="career-opportunities">Career Opportunities</option>
+                    <option value="internships">Internships</option>
+                    <option value="coops">Co-ops</option>
+                    <option value="salary-negotiation">Salary Negotiation</option>
+                    <option value="interview-prep">Interview Preparation</option>
+                    <option value="resume-review">Resume Review</option>
+                    <option value="mental-health">Mental Health</option>
+                    <option value="tutoring">Tutoring</option>
+                    <option value="physical-health">Physical Health</option>
+                    <option value="research-involvement">Getting Involved with Research</option>
+                    <option value="specializations">Specializations in CS and Cybersecurity</option>
+                    <option value="undergrad-research">Undergrad Research</option>
+                    <option value="grad-school">Graduate School</option>
+                    <option value="ua-programs">Available UA Programs (e.g., AMP)</option>
+                    <option value="others">Others</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-xl">Submit</button>
+        </form>
+    </div>
+</body>
+<script>
+
+// src="http://<%= process.env.IP %>:3000/javascripts/meeting-log.js"
+
+let studentData = null;
+document.getElementById("meeting-log").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cwid_response = document.getElementById("cwid").value;
+    const preferredName_response = document.getElementById("preferredName").value;
+    const email_response = document.getElementById("email").value;
+    const primaryMajor_response = document.getElementById("primaryMajor").value;
+    var minor_response_raw = "N/A"
+    if (document.getElementById("minor") != null){
+        minor_response_raw = document.getElementById("minor").value;
+    }
+    const minor_response = minor_response_raw;
+    const about_response = document.getElementById("about").value;
+    // const interests_response = document.getElementById("interests").value;
+    //const interests_response = document.getElementsByName("interests");
+    const selectElement = document.getElementById('interests');
+    const interest_summary_response_raw = Array.from(selectElement.options)
+                                .filter(option => option.selected)
+                                .map(option => option.value);
+    const interest_summary_response = interest_summary_response_raw.join(",");
+
+    console.log(interest_summary_response);
+
+    try {
+        const path = `https://<%= process.env.IP %>:8000/api/meeting/add/`
+        const response = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include", // include cookies in the request
+            body: JSON.stringify({
+                cwid: cwid_response,
+                preferredName: preferredName_response,
+                email: email_response,
+                primaryMajor: primaryMajor_response,
+                minor: minor_response,
+                about: about_response,
+                interests: interest_summary_response,
+            }),
+        });
+        
+        if (response.ok) {
+            // alert("Interest Form added successfully!");
+            // modal.style.display = "none";
+            window.location.replace(`https://<%= process.env.IP %>:3000/`);
+        } else {
+            const err = await response.json();
+            alert("Error: " + (err.error || "Unknown error."));
+        }
+    } catch (error) {
+        console.error("Error adding interest form:", error);
+    }
+  });
+
+async function fetchStudentInfo() {
+    try {
+        const roleResponse = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/check-user-role/`, {
+            credentials: 'include',  // Include cookies for session-based auth
+        });
+
+        if (!roleResponse.ok) {
+            throw new Error('Failed to check user role.');
+        }
+
+        const data =  await roleResponse.json();
+
+        if (data.role !== 'student'){
+            throw new Error('User is not student');
+        }
+
+        const detailsResponse = await fetch(`https://<%= process.env.IP %>:8000/api/student/${data.id}/details/`, {
+            credentials: 'include',  // Include cookies for session-based auth
+        });
+          
+        if (!detailsResponse.ok) {
+            throw new Error('Failed to fetch student details.');
+        }
+          
+        return await detailsResponse.json();
+
+    } catch (error) {
+        console.error("Error loading student: ", error);
+        return null;
+    }
+    
+}
+
+async function populateForm() {
+    studentData = await fetchStudentInfo();
+
+    document.getElementById('cwid').value = studentData.cwid;
+    document.getElementById('preferredName').value = studentData.preferred_name;
+    document.getElementById('email').value = studentData.email;
+    document.getElementById('primaryMajor').value = studentData.major;
+    document.getElementById('minor').value = studentData.minor;
+
+}
+
+populateForm();
+
+</script>

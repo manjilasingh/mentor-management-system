@@ -4,7 +4,15 @@ FROM node:18
 # Create app directory
 WORKDIR /usr/src/app
 
-# Copy package*.json
+# Write the SSL certificate to a file inside the frontend container
+#ARG SSL_CERT
+#RUN echo "$SSL_CERT" | base64 --decode > ./selfsigned.crt
+#ARG SSL_KEY
+#RUN echo "$SSL_KEY" | base64 --decode > ./selfsigned.key
+
+# Validate SSL files
+# RUN echo "test"
+
 COPY package*.json ./
 
 # Install dependencies

@@ -1,21 +1,68 @@
 <body class="page-section" id="meet-my-mentor">
-    <div class="container px-4 px-lg-5">
-        <h2 class="text-center mt-0">Meet My Mentor</h2>
-        <hr class="divider" />
-        <p class="text-center text-muted">
-            Schedule a meeting with your mentor to discuss your academic and career goals.
-        </p>
-        
-        <div class="mentor-info text-center">
-            <img src="https://eng.ua.edu/wp-content/uploads/2020/01/Anderson_Monica-800x1000-1-e1710267076983.jpg" width="250px" alt="Picture of Dr. Anderson" />
-            <h3 id="mentor-name">Dr. Monica Anderson</h3>
-            <p id="mentor-title">Associate Professor</p>
-            <p id="mentor-office">Office: 3059 Cyber Hall </p>
-            <p id="mentor-email">Email: <a href="anderson@cs.ua.edu">anderson@cs.ua.edu</a></p>
-        </div>
-        
-        <div class="text-center mt-4">
-            <a class="btn btn-primary btn-xl" href="/schedule-meeting">Schedule a Meeting</a>
-        </div>
+  <div class="container px-4 px-lg-5">
+    <h2 class="text-center mt-0">Meet My Mentor</h2>
+    <hr class="divider" />
+    <p class="text-center text-muted">
+      Schedule a meeting with your mentor to discuss your academic and career goals.
+    </p>
+
+    <!-- Mentor information container (initially hidden) -->
+    <div class="mentor-info text-center" id="mentor-info" style="display:none;">
+      <img id="mentor-photo" src="" width="250px" alt="Mentor Picture" />
+      <h3 id="mentor-name"></h3>
+      <p id="mentor-title"></p>
+      <p id="mentor-office"></p>
+      <p id="mentor-office-hours"></p>
+      <p id="mentor-email"></p>
     </div>
+
+    <!-- Existing Schedule a Meeting link -->
+    <div class="text-center mt-4">
+      <a class="btn btn-primary btn-xl" href="/student/schedule-meeting">Schedule a Meeting</a>
+    </div>
+    
+    <!-- Removed the "Add Meeting" button -->
+  </div>
+
+  <!-- Removed the modal for adding a meeting -->
+
+  <script>
+    async function fetchMentorDetails() {
+      try {
+          const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/mentor/`, {
+              credentials: 'include',  // Include cookies for session-based auth
+          });
+          if (!response.ok) {
+              throw new Error('Failed to fetch mentor details.');
+          }
+          return await response.json();
+      } catch (error) {
+          console.error('Error fetching mentor details:', error);
+          return null;
+      }
+    }
+
+    // Display mentor details
+    async function displayMentorDetails() {
+      const mentor = await fetchMentorDetails();
+      const mentorInfoDiv = document.getElementById('mentor-info');
+      console.log("Mentor Data in Frontend:", mentor);
+      if (mentor) {
+          document.getElementById('mentor-photo').src = mentor.photo;
+          document.getElementById('mentor-name').textContent = mentor.name;
+          document.getElementById('mentor-title').textContent = mentor.title;
+          document.getElementById('mentor-office').textContent = "Office: " + mentor.office;
+          document.getElementById('mentor-office-hours').textContent = "Office Hours: " + mentor.office_hours;
+          document.getElementById('mentor-email').innerHTML = `Email: <a href="mailto:${mentor.email}">${mentor.email}</a>`;
+          mentorInfoDiv.style.display = 'block';
+      } else {
+          mentorInfoDiv.innerHTML = '<p class="text-center">No mentor found.</p>';
+      }
+    }
+    
+    // Call the function to display mentor details
+    displayMentorDetails();
+
+    // Removed modal functionality and meeting form submission code
+  </script>
 </body>
