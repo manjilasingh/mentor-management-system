@@ -143,7 +143,7 @@ const checkUserRole = async (req, res, next) => {
     }
     
     // Check if the user is logged in
-    const response = await fetch(`https://${process.env.IP}:8000/authapp/api/check-user-role/`, {
+    const response = await fetch(`https://backend:8000/authapp/api/check-user-role/`, {
       headers: {
           cookie: req.headers.cookie || ''
         },
@@ -156,6 +156,7 @@ const checkUserRole = async (req, res, next) => {
     if (!response.ok) {
       return res.redirect('/login');
     }
+      
 
     const data = await response.json();
     
@@ -174,14 +175,13 @@ const checkUserRole = async (req, res, next) => {
     else if (data.role === 'student') {
       // Check if they're already on a student route to avoid redirect loops
       if (!req.originalUrl.startsWith('/student')) {
-        return res.redirect('/student/getting-started');
+        return res.redirect(`https://${process.env.IP}:3000/student/getting-started`);
       }
       // If they're at the root student path, redirect to getting-started
       else if (req.originalUrl === '/student') {
         return res.redirect('/student/getting-started');
       }
     }
-    
     // Check if the user's role and redirect accordingly
     else if (data.role === 'unauthorized') {
       // Redirect to login page with unauthorized message
