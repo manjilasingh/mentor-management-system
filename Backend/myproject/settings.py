@@ -45,6 +45,13 @@ INSTALLED_APPS = [
     'corsheaders',
     'myproject',
     'authapp',
+    'axes',
+]
+
+#setup for axes (login attempts)
+AUTHENTICATION_BACKENDS = [
+       'axes.backends.AxesBackend',
+       'django.contrib.auth.backends.ModelBackend',
 ]
 
 # Allow all origins (for development only)
@@ -63,6 +70,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'myproject.urls'
