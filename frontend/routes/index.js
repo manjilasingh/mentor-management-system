@@ -3,9 +3,35 @@ var router = express.Router();
 const fetch = require('node-fetch');
 
 /* GET home page. */
-router.get('/', function(req, res, next) {
-  // Redirect root to student getting-started page
-  res.redirect('/student/getting-started');
+router.get('/', async function(req, res, next) {
+  try {
+    // Check user role to redirect to the appropriate dashboard
+    const response = await fetch('http://backend:8000/authapp/api/check-user-role/', {
+      headers: {
+        cookie: req.headers.cookie || ''
+      },
+      credentials: 'include'
+    });
+
+    if (response.ok) {
+      const data = await response.json();
+      
+      if (data.role === 'mentor') {
+        return res.redirect('/mentor/getting-started');
+      } else if (data.role === 'student') {
+        return res.redirect('/student/getting-started');
+      } else {
+        // If role is unauthorized or any other value
+        return res.redirect('/login');
+      }
+    } else {
+      // If API call fails, default to login page
+      return res.redirect('/login');
+    }
+  } catch (error) {
+    console.error('Error checking user role for root redirect:', error);
+    return res.redirect('/login');
+  }
 });
 
 // Create a student router for all student-related routes

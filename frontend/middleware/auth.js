@@ -98,9 +98,9 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware to check the user's role and redirect accordingly
- * - Students: Allow access to student pages
- * - Mentors: Redirect to mentor dashboard (not implemented yet)
+ * Middleware to check the user's role and restrict access accordingly
+ * - Students: Only allow access to student pages
+ * - Mentors: Only allow access to mentor pages
  * - Unauthorized: Show error message
  */
 const checkUserRole = async (req, res, next) => {
@@ -134,7 +134,10 @@ const checkUserRole = async (req, res, next) => {
     }
     
     // Check if the user is logged in
-    const response = await fetch('http://localhost:8000/authapp/api/check-user-role/', {
+    const response = await fetch('http://backend:8000/authapp/api/check-user-role/', {
+      headers: {
+        cookie: req.headers.cookie || ''
+      },
       credentials: 'include',
     });
 
@@ -144,30 +147,35 @@ const checkUserRole = async (req, res, next) => {
 
     const data = await response.json();
     
-    // If the user is a mentor, redirect to mentor routes
+    // If the user is a mentor
     if (data.role === 'mentor') {
-      // Check if they're already on a mentor route to avoid redirect loops
-      if (!req.originalUrl.startsWith('/mentor')) {
-        return res.redirect('/mentor/getting-started');
+      // Only allow access to mentor routes, deny access to student routes
+      if (req.path.startsWith('/student')) {
+        return res.status(403).render('unauthorized', { 
+          message: 'As a mentor, you do not have access to student pages.'
+        });
       }
+      
       // If they're at the root mentor path, redirect to getting-started
-      else if (req.originalUrl === '/mentor') {
+      if (req.originalUrl === '/mentor') {
         return res.redirect('/mentor/getting-started');
       }
     } 
-    // If the user is a student, redirect to student routes
+    // If the user is a student
     else if (data.role === 'student') {
-      // Check if they're already on a student route to avoid redirect loops
-      if (!req.originalUrl.startsWith('/student')) {
-        return res.redirect('/student/getting-started');
+      // Only allow access to student routes, deny access to mentor routes
+      if (req.path.startsWith('/mentor')) {
+        return res.status(403).render('unauthorized', { 
+          message: 'As a student, you do not have access to mentor pages.'
+        });
       }
+      
       // If they're at the root student path, redirect to getting-started
-      else if (req.originalUrl === '/student') {
+      if (req.originalUrl === '/student') {
         return res.redirect('/student/getting-started');
       }
     }
-    
-    // Check if the user's role and redirect accordingly
+    // If unauthorized
     else if (data.role === 'unauthorized') {
       // Redirect to login page with unauthorized message
       return res.redirect('/login?error=unauthorized&message=Your%20email%20is%20not%20registered%20in%20our%20system.%20Please%20contact%20Dr.%20Anderson.');
