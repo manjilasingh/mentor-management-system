@@ -26,7 +26,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-u$s_$9^w$mw=6yy@r$9aro6##kj1&r-)w7t-l&4welof3bes6_'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
+STATIC_URL = "/static/"
+STATIC_ROOT = "/app/staticfiles"
 
 ALLOWED_HOSTS = ['*']
 
@@ -48,6 +50,26 @@ INSTALLED_APPS = [
     'axes',
 ]
 
+# Allow origins
+CORS_ALLOW_CREDENTIALS = True
+CORS_ALLOWED_ORIGINS = [
+	'http://localhost:3000',
+	f'https://{os.getenv("IP")}:3000'
+]
+CSRF_TRUSTED_ORIGINS = [
+	'http://localhost:3000',
+	f'https://{os.getenv("IP")}:3000'
+]
+
+# Allow credentials (cookies) to be included in requests
+CORS_ALLOW_CREDENTIALS = True
+
+# Session settings
+SESSION_COOKIE_DOMAIN = f'.{os.getenv("IP")}' # Allows sharing sessions across ports
+SESSION_COOKIE_SECURE = True  # Only send cookies over HTTPS
+SESSION_COOKIE_HTTPONLY = True  # Prevents JavaScript from accessing session cookie
+SESSION_ENGINE = "django.contrib.sessions.backends.db"  # Store sessions in the database
+
 #setup for axes (login attempts)
 AUTHENTICATION_BACKENDS = [
        'axes.backends.AxesBackend',
@@ -57,12 +79,6 @@ AUTHENTICATION_BACKENDS = [
 #reset failed login attempts after 1 minute
 AXES_COOLOFF_TIME = 0.01
 
-# Allow all origins (for development only)
-CORS_ALLOW_ALL_ORIGINS = True
-CSRF_TRUSTED_ORIGINS = ['http://*.127.0.0', 'http://localhost:3000']
-
-# Allow credentials (cookies) to be included in requests
-CORS_ALLOW_CREDENTIALS = True
 
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this near the top
@@ -150,6 +166,9 @@ USE_TZ = True
 
 STATIC_URL = 'static/'
 
+# Add this line to specify where static files will be collected
+STATIC_ROOT = BASE_DIR / 'staticfiles'
+
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.1/ref/settings/#default-auto-field
 
@@ -158,6 +177,7 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 # settings.py
 MICROSOFT_CLIENT_ID = '3f48444e-2a9f-43c8-bd43-badbd686b6c1'
 MICROSOFT_TENANT_ID = '2a00728e-f0d0-40b4-a4e8-ce433f3fbca7'
-MICROSOFT_REDIRECT_URI = 'http://localhost:8000/authapp/microsoft/callback/'
+MICROSOFT_REDIRECT_URI = f'https://{os.getenv("IP")}:8000/authapp/microsoft/callback/'
+#MICROSOFT_REDIRECT_URI = 'http://localhost:8000/authapp/microsoft/callback/'
 MICROSOFT_CLIENT_SECRET = 'zKR8Q~c4MLS5-B6QuJBbTAudcgeYRl-LHvLtqa1w'
 

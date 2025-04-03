@@ -25,8 +25,8 @@ We are using **Django REST Framework** for the API.
       DB_HOST=db
       DB_PORT=5432
  - Run 'docker-compose up --build'
- - Access the backend on your browser with 'localhost:8000/admin'
- - Access the frontend on your browser with 'localhost:3000'
+ - Access the backend on your browser with '34.170.92.44:8000/admin'
+ - Access the frontend on your browser with '34.170.92.44:3000'
 
 ## Creating a backend superuser
  - this is done automatically when you first run docker-compose up --build

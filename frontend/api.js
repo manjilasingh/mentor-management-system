@@ -1,7 +1,8 @@
 // api.js
 export async function fetchStudents() {
     try {
-        const response = await fetch('http://localhost:8000/api/students/', {
+      //const response = await fetch('http://localhost:8000/api/students/', {
+        const response = await fetch(`https://${process.env.IP}:8000/api/students/`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -22,7 +23,8 @@ export async function fetchStudents() {
 export async function fetchStudentMentor(studentId) {
     try {
         // Replace 'studentId' dynamically in the URL
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`, {
+      //const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`, {
+        const response = await fetch(`https://${process.env.IP}:8000/api/student/${studentId}/mentor/`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -43,7 +45,8 @@ export async function fetchStudentMentor(studentId) {
 
 export async function fetchMentors() {
     try {
-        const response = await fetch('http://localhost:8000/api/mentors/', {
+      //const response = await fetch('http://localhost:8000/api/mentors/', {
+        const response = await fetch(`https://${process.env.IP}:8000/api/mentors/`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -63,7 +66,8 @@ export async function fetchMentors() {
 
 export async function fetchStudentDetails(studentId) {
     try {
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
+      //const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
+        const response = await fetch(`https://${process.env.IP}:8000/api/student/${studentId}/details/`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -83,7 +87,8 @@ export async function fetchStudentDetails(studentId) {
 
 export async function updateStudentDetails(studentId, studentDetails) {
     try {
-        const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
+      //const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`, {
+        const response = await fetch(`https://${process.env.IP}:8000/api/student/${studentId}/details/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -105,7 +110,8 @@ export async function updateStudentDetails(studentId, studentDetails) {
 
 export async function fetchMeetingLogs(mentorshipId) {
     try {
-        const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`, {
+      //const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`, {
+        const response = await fetch(`https://${process.env.IP}:8000/api/mentorship/${mentorshipId}/meetings/`, {
             method: 'GET',
             headers: {
                 'Content-Type': 'application/json',
@@ -125,7 +131,8 @@ export async function fetchMeetingLogs(mentorshipId) {
 
 export async function addMeetingLog(meetingData) {
     try {
-        const response = await fetch('http://localhost:8000/api/meeting/add/', {
+      //const response = await fetch('http://localhost:8000/api/meeting/add/', {
+        const response = await fetch(`https://${process.env.IP}:8000/api/meeting/add/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
@@ -147,7 +154,8 @@ export async function addMeetingLog(meetingData) {
 
 export async function updateMeetingLog(meetingId, meetingData) {
     try {
-        const response = await fetch(`http://localhost:8000/api/meeting/${meetingId}/update/`, {
+      //const response = await fetch(`http://localhost:8000/api/meeting/${meetingId}/update/`, {
+        const response = await fetch(`https://${process.env.IP}:8000/api/meeting/${meetingId}/update/`, {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

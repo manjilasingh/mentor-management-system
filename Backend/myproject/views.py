@@ -179,6 +179,7 @@ class AddMeetingLogView(APIView):
             """, [mentorship_id, form_date, interest_summary, student_notes])
             form_id = cursor.fetchone()[0]
         #return HttpResponse("Data submitted successfully!")
+        # return redirect('http://34.170.92.44:3000')
         # return redirect('http://localhost:3000')
         return JsonResponse({"message": "Meeting added successfully", "form_id": form_id})
         

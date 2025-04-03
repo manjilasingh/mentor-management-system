@@ -9,7 +9,8 @@ router.all('*', async (req, res) => {
     const path = req.originalUrl;
     
     // Forward the request to the backend
-    const backendUrl = `http://backend:8000${path}`;
+    const backendUrl = `https://backend:8000${path}`;
+    //const backendUrl = `http://backend:8000${path}`;
     
     // Create options for the fetch request
     const options = {
