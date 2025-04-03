@@ -23,6 +23,7 @@ document.getElementById("meeting-log").addEventListener("submit", async (e) => {
 
     try {
         const path = `https://${process.env.IP}:8000/api/meeting/add/`
+        //const path = "http://localhost:8000/api/meeting/add/"
         const response = await fetch(path, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -42,6 +43,7 @@ document.getElementById("meeting-log").addEventListener("submit", async (e) => {
             // alert("Interest Form added successfully!");
             // modal.style.display = "none";
             window.location.replace(`https://${process.env.IP}:3000/`);
+            //window.location.replace("http://localhost:3000/");
         } else {
             const err = await response.json();
             alert("Error: " + (err.error || "Unknown error."));
@@ -53,6 +55,7 @@ document.getElementById("meeting-log").addEventListener("submit", async (e) => {
 
 async function fetchStudentInfo() {
     try {
+      //const roleResponse = await fetch('/authapp/api/check-user-role/', {
         const roleResponse = await fetch(`https://${process.env.IP}:8000/authapp/api/check-user-role/`, {
             credentials: 'include',  // Include cookies for session-based auth
         });
@@ -67,6 +70,7 @@ async function fetchStudentInfo() {
             throw new Error('User is not student');
         }
 
+      //const detailsResponse = await fetch(`/api/student/${data.id}/details/`, {
         const detailsResponse = await fetch(`https://${process.env.IP}:8000/api/student/${data.id}/details/`, {
             credentials: 'include',  // Include cookies for session-based auth
         });

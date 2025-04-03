@@ -1,0 +1,256 @@
+<body class="page-section" id="mentor-profile">
+  <div class="container px-4 px-lg-5">
+    <h2 class="text-center mt-0">Mentor Profile</h2>
+    <hr class="divider" />
+
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+          <div class="card-body p-5">
+            <div id="loading-indicator" class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+              </div>
+              <p class="mt-2">Loading your profile...</p>
+            </div>
+
+            <div id="error-message" class="alert alert-danger d-none" role="alert">
+              An error occurred while loading your profile.
+            </div>
+
+            <form id="profile-form" class="d-none">
+              <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" class="form-control" id="title" required>
+              </div>
+              <div class="mb-3">
+                <label for="research-areas" class="form-label">Research Areas</label>
+                <div id="research-areas-container">
+                  <!-- Research areas will be added here dynamically -->
+                </div>
+                <div class="input-group mt-2">
+                  <input type="text" class="form-control" id="new-research-area" placeholder="Add new research area">
+                  <button class="btn btn-outline-primary" type="button" id="add-research-area">Add</button>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="office" class="form-label">Office</label>
+                <input type="text" class="form-control" id="office" required>
+              </div>
+              <div class="mb-3">
+                <label for="office-hours" class="form-label">Office Hours</label>
+                <textarea class="form-control" id="office-hours" rows="3" required></textarea>
+              </div>
+              <div class="mb-3">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="tel" class="form-control" id="phone" required title="Phone number must contain exactly 10 digits">
+                <div class="form-text">Formats like (123) 456-7890, 123-456-7890, or 1234567890 are accepted.</div>
+                <div class="invalid-feedback">Phone number must contain exactly 10 digits</div>
+              </div>
+              <div class="text-center">
+                <button type="submit" class="btn btn-primary mt-3" id="save-button">Save Changes</button>
+                <div id="save-success" class="alert alert-success d-none mt-3" role="alert">
+                  Profile updated successfully!
+                </div>
+                <div id="save-error" class="alert alert-danger d-none mt-3" role="alert">
+                  An error occurred while saving your profile.
+                </div>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', async function() {
+      const loadingIndicator = document.getElementById('loading-indicator');
+      const errorMessage = document.getElementById('error-message');
+      const profileForm = document.getElementById('profile-form');
+      const nameInput = document.getElementById('name');
+      const emailInput = document.getElementById('email');
+      const titleInput = document.getElementById('title');
+      const researchAreasContainer = document.getElementById('research-areas-container');
+      const newResearchAreaInput = document.getElementById('new-research-area');
+      const addResearchAreaButton = document.getElementById('add-research-area');
+      const officeInput = document.getElementById('office');
+      const officeHoursInput = document.getElementById('office-hours');
+      const phoneInput = document.getElementById('phone');
+      const saveButton = document.getElementById('save-button');
+      const saveSuccess = document.getElementById('save-success');
+      const saveError = document.getElementById('save-error');
+
+      let mentorId = null;
+      let researchAreas = [];
+
+      // Function to create a research area tag
+      function createResearchAreaTag(area, index) {
+        const tag = document.createElement('div');
+        tag.classList.add('badge', 'bg-primary', 'rounded-pill', 'p-2', 'm-1', 'd-inline-flex', 'align-items-center');
+        tag.innerHTML = `
+          <span>${area}</span>
+          <button type="button" class="btn-close btn-close-white ms-2" aria-label="Remove" data-index="${index}"></button>
+        `;
+        return tag;
+      }
+
+      // Function to render research areas
+      function renderResearchAreas() {
+        researchAreasContainer.innerHTML = '';
+        if (researchAreas.length === 0) {
+          const emptyMessage = document.createElement('p');
+          emptyMessage.classList.add('text-muted');
+          emptyMessage.textContent = 'No research areas added yet.';
+          researchAreasContainer.appendChild(emptyMessage);
+        } else {
+          researchAreas.forEach((area, index) => {
+            const tag = createResearchAreaTag(area, index);
+            researchAreasContainer.appendChild(tag);
+          });
+        }
+      }
+
+      // Add event listener for removing research areas
+      researchAreasContainer.addEventListener('click', function(event) {
+        if (event.target.classList.contains('btn-close')) {
+          const index = parseInt(event.target.getAttribute('data-index'));
+          researchAreas = researchAreas.filter((_, i) => i !== index);
+          renderResearchAreas();
+        }
+      });
+
+      // Add event listener for adding new research area
+      addResearchAreaButton.addEventListener('click', function() {
+        const newArea = newResearchAreaInput.value.trim();
+        if (newArea) {
+          researchAreas.push(newArea);
+          newResearchAreaInput.value = '';
+          renderResearchAreas();
+        }
+      });
+
+      // Allow pressing Enter to add a new research area
+      newResearchAreaInput.addEventListener('keypress', function(event) {
+        if (event.key === 'Enter') {
+          event.preventDefault();
+          addResearchAreaButton.click();
+        }
+      });
+
+      // Add validation for phone input - accept common formats but validate 10 digits
+      phoneInput.addEventListener('input', function(e) {
+        // Check if value has exactly 10 digits (ignoring non-digits)
+        const digitsOnly = this.value.replace(/\D/g, '');
+        
+        if (digitsOnly.length === 10) {
+          this.classList.remove('is-invalid');
+          this.classList.add('is-valid');
+        } else {
+          this.classList.remove('is-valid');
+          this.classList.add('is-invalid');
+        }
+      });
+
+      try {
+        // Fetch the current mentor's data
+        const response = await fetch('http://localhost:8000/authapp/api/current-mentor/', {
+          credentials: 'include'
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch mentor data');
+        }
+
+        const data = await response.json();
+        mentorId = data.id;
+
+        // Populate the form with the mentor's data
+        nameInput.value = data.name || '';
+        emailInput.value = data.email || '';
+        titleInput.value = data.title || '';
+        researchAreas = Array.isArray(data.research_areas) ? data.research_areas : [];
+        renderResearchAreas();
+        officeInput.value = data.office || '';
+        officeHoursInput.value = data.office_hours || '';
+        phoneInput.value = data.phone || '';
+
+        // Show the form
+        loadingIndicator.classList.add('d-none');
+        profileForm.classList.remove('d-none');
+      } catch (error) {
+        console.error('Error fetching mentor data:', error);
+        loadingIndicator.classList.add('d-none');
+        errorMessage.classList.remove('d-none');
+        errorMessage.textContent = 'Error: ' + error.message;
+      }
+
+      // Handle form submission
+      profileForm.addEventListener('submit', async function(event) {
+        event.preventDefault();
+        
+        // Validate phone has exactly 10 digits (ignoring non-digits)
+        const phoneDigits = phoneInput.value.replace(/\D/g, '');
+        if (phoneDigits.length !== 10) {
+          phoneInput.classList.add('is-invalid');
+          phoneInput.focus();
+          return;
+        }
+        
+        // Format the phone number as (XXX) XXX-XXXX for submission
+        const formattedPhone = `(${phoneDigits.substring(0,3)}) ${phoneDigits.substring(3,6)}-${phoneDigits.substring(6)}`;
+        
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span> Saving...';
+        saveSuccess.classList.add('d-none');
+        saveError.classList.add('d-none');
+
+        try {
+          const response = await fetch(`http://localhost:8000/api/mentor/${mentorId}/update/`, {
+            method: 'POST',
+            credentials: 'include',
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify({
+              title: titleInput.value,
+              research_areas: researchAreas,
+              office: officeInput.value,
+              office_hours: officeHoursInput.value,
+              phone: formattedPhone
+            })
+          });
+
+          if (!response.ok) {
+            throw new Error('Failed to update profile');
+          }
+
+          // Show success message
+          saveSuccess.classList.remove('d-none');
+          saveSuccess.scrollIntoView({ behavior: 'smooth' });
+          
+          // Hide success message after 3 seconds
+          setTimeout(() => {
+            saveSuccess.classList.add('d-none');
+          }, 3000);
+        } catch (error) {
+          console.error('Error updating profile:', error);
+          saveError.classList.remove('d-none');
+          saveError.textContent = 'Error: ' + error.message;
+          saveError.scrollIntoView({ behavior: 'smooth' });
+        } finally {
+          saveButton.disabled = false;
+          saveButton.textContent = 'Save Changes';
+        }
+      });
+    });
+  </script>
+</body> 

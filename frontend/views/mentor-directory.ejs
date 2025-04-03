@@ -15,6 +15,7 @@
         async function fetchMentors() {
             try {
                 const response = await fetch(`https://<%= process.env.IP %>:8000/api/mentors/`);
+                //const response = await fetch('http://localhost:8000/api/mentors/');
                 if (!response.ok) throw new Error('Failed to fetch mentors');
 
                 const mentors = await response.json();
@@ -27,6 +28,7 @@
 		
 		async function checkStudentExists() {
 			try {
+      //const response = await fetch('http://localhost:8000/authapp/api/check-student-exists/', {
 				const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/check-student-exists/`, {
 					credentials: 'include',  // Include cookies for session-based auth
 				});

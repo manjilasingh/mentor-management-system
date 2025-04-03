@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     'corsheaders',
     'myproject',
     'authapp',
+    'axes',
 ]
 
 # Allow origins
@@ -69,6 +70,16 @@ SESSION_COOKIE_SECURE = True  # Only send cookies over HTTPS
 SESSION_COOKIE_HTTPONLY = True  # Prevents JavaScript from accessing session cookie
 SESSION_ENGINE = "django.contrib.sessions.backends.db"  # Store sessions in the database
 
+#setup for axes (login attempts)
+AUTHENTICATION_BACKENDS = [
+       'axes.backends.AxesBackend',
+       'django.contrib.auth.backends.ModelBackend',
+]
+
+#reset failed login attempts after 1 minute
+AXES_COOLOFF_TIME = 0.01
+
+
 MIDDLEWARE = [
     'corsheaders.middleware.CorsMiddleware',  # Add this near the top
     'django.middleware.security.SecurityMiddleware',
@@ -78,6 +89,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'myproject.urls'
@@ -166,5 +178,6 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 MICROSOFT_CLIENT_ID = '3f48444e-2a9f-43c8-bd43-badbd686b6c1'
 MICROSOFT_TENANT_ID = '2a00728e-f0d0-40b4-a4e8-ce433f3fbca7'
 MICROSOFT_REDIRECT_URI = f'https://{os.getenv("IP")}:8000/authapp/microsoft/callback/'
+#MICROSOFT_REDIRECT_URI = 'http://localhost:8000/authapp/microsoft/callback/'
 MICROSOFT_CLIENT_SECRET = 'zKR8Q~c4MLS5-B6QuJBbTAudcgeYRl-LHvLtqa1w'
 

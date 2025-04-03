@@ -18,9 +18,17 @@
                             <i class="bi bi-exclamation-triangle-fill text-warning" style="font-size: 4rem;"></i>
                         </div>
                         <h2 class="mb-4">Unauthorized Access</h2>
-                        <p class="mb-4">Your email is not registered in our system. <%= message %></p>
+                        <p class="mb-4"><%= message %></p>
                         <div class="d-grid gap-2">
-                            <a href="/logout" class="btn btn-primary">Return to Login</a>
+                            <% if (message.includes('As a')) { %>
+                                <!-- This is a role mismatch, so provide link to correct dashboard -->
+                                <% if (message.includes('mentor')) { %>
+                                    <a href="/mentor/getting-started" class="btn btn-primary mb-2">Go to Mentor Dashboard</a>
+                                <% } else { %>
+                                    <a href="/student/getting-started" class="btn btn-primary mb-2">Go to Student Dashboard</a>
+                                <% } %>
+                            <% } %>
+                            <a href="/logout" class="btn btn-outline-primary">Logout</a>
                         </div>
                     </div>
                 </div>

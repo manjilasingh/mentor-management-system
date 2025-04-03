@@ -129,6 +129,7 @@
           
           // Fetch student details from the API
           const response = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/details`);
+          //const response = await fetch(`/api/student/${studentId}/details`);
           
           if (!response.ok) {
             throw new Error('Failed to fetch student details');
@@ -202,6 +203,7 @@
           };
           
           // Send update request
+        //const response = await fetch(`/api/student/${studentId}/details`, {
           const response = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/details`, {
             method: 'POST',
             headers: {
@@ -239,3 +241,4 @@
     });
   </script>
 </body> 
+

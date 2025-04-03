@@ -180,6 +180,7 @@ class AddMeetingLogView(APIView):
             form_id = cursor.fetchone()[0]
         #return HttpResponse("Data submitted successfully!")
         # return redirect('http://34.170.92.44:3000')
+        # return redirect('http://localhost:3000')
         return JsonResponse({"message": "Meeting added successfully", "form_id": form_id})
         
 @method_decorator(csrf_exempt, name='dispatch')
@@ -327,5 +328,60 @@ class StudentMentorshipView(APIView):
                 response_data = {"error": "Mentorship not found for the given student ID"}
 
             return JsonResponse(response_data)
+        except Exception as e:
+            return JsonResponse({"error": str(e)}, status=500)
+
+@method_decorator(csrf_exempt, name='dispatch')
+class MentorDetailsView(APIView):
+    def get(self, request, mentor_id):
+        try:
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    SELECT id, name, photo, title, research_areas, office, office_hours, phone, email
+                    FROM mentors
+                    WHERE id = %s
+                """, [mentor_id])
+                mentor = cursor.fetchone()
+                
+                if mentor:
+                    mentor_data = {
+                        "id": mentor[0],
+                        "name": mentor[1],
+                        "photo": mentor[2],
+                        "title": mentor[3],
+                        "research_areas": mentor[4],
+                        "office": mentor[5],
+                        "office_hours": mentor[6],
+                        "phone": mentor[7],
+                        "email": mentor[8]
+                    }
+                    return Response(mentor_data)
+                else:
+                    return Response({"error": "Mentor not found"}, status=404)
+        except Exception as e:
+            return Response({"error": str(e)}, status=500)
+                
+    def post(self, request, mentor_id):
+        try:
+            data = json.loads(request.body)
+            title = data.get('title', '')
+            research_areas = data.get('research_areas', [])
+            office = data.get('office', '')
+            office_hours = data.get('office_hours', '')
+            phone = data.get('phone', '')
+            
+            # Update the mentor record
+            with connection.cursor() as cursor:
+                cursor.execute("""
+                    UPDATE mentors
+                    SET title = %s,
+                        research_areas = %s,
+                        office = %s,
+                        office_hours = %s,
+                        phone = %s
+                    WHERE id = %s
+                """, [title, research_areas, office, office_hours, phone, mentor_id])
+                
+            return JsonResponse({"success": True, "message": "Mentor details updated successfully"})
         except Exception as e:
             return JsonResponse({"error": str(e)}, status=500)

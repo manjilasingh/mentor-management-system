@@ -29,6 +29,7 @@
   <script>
     async function fetchMentorDetails() {
       try {
+        //const response = await fetch('/authapp/api/mentor/', {
           const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/mentor/`, {
               credentials: 'include',  // Include cookies for session-based auth
           });

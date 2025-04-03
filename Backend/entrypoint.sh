@@ -20,6 +20,7 @@ echo "from django.contrib.auth import get_user_model; \
       User.objects.filter(is_superuser=True).exists() or \
       User.objects.create_superuser('admin', 'admin@example.com', 'adminpassword')" | python manage.py shell
 
+
 # Decode SSL certificate and key from Base64 and write to files
 #echo "Decoding SSL certificate and key..."
 #echo "$SSL_CERT" | base64 -d > selfsigned.crt
@@ -49,3 +50,7 @@ exec uwsgi \
   --master \
   --processes 4 \
   --static-map /static=/app/staticfiles
+  
+# Start the Django server
+exec python manage.py runserver 0.0.0.0:8000
+

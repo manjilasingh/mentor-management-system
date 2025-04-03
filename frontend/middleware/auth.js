@@ -47,6 +47,8 @@ const requireAuth = async (req, res, next) => {
     try {
       // Use backend service name instead of ${process.env.IP} for container communication
       const backendUrl = `https://backend:8000/authapp/debug-session/`;
+      // Use backend service name instead of localhost for container communication
+      //const backendUrl = 'http://backend:8000/authapp/debug-session/';
       
       const response = await fetch(backendUrl, {
         headers: {
@@ -56,6 +58,7 @@ const requireAuth = async (req, res, next) => {
         // Add a timeout to prevent hanging requests
         timeout: 3000,
         agent: agent
+
       });
       
       // If the request was successful and returned a session
@@ -107,9 +110,9 @@ const requireAuth = async (req, res, next) => {
 };
 
 /**
- * Middleware to check the user's role and redirect accordingly
- * - Students: Allow access to student pages
- * - Mentors: Redirect to mentor dashboard (not implemented yet)
+ * Middleware to check the user's role and restrict access accordingly
+ * - Students: Only allow access to student pages
+ * - Mentors: Only allow access to mentor pages
  * - Unauthorized: Show error message
  */
 const checkUserRole = async (req, res, next) => {
@@ -156,9 +159,8 @@ const checkUserRole = async (req, res, next) => {
     if (!response.ok) {
       return res.redirect('/login');
     }
-      
-
-    const data = await response.json();
+    
+    /* const data = await response.json();
     
     // If the user is a mentor, redirect to mentor routes
     if (data.role === 'mentor') {
@@ -181,8 +183,42 @@ const checkUserRole = async (req, res, next) => {
       else if (req.originalUrl === '/student') {
         return res.redirect('/student/getting-started');
       }
-    }
+    } */
     // Check if the user's role and redirect accordingly
+
+    const data = await response.json();
+    
+    // If the user is a mentor
+    if (data.role === 'mentor') {
+      // Only allow access to mentor routes, deny access to student routes
+      if (req.path.startsWith('/student')) {
+        return res.status(403).render('unauthorized', { 
+          message: 'As a mentor, you do not have access to student pages.'
+        });
+      }
+      
+      // If they're at the root mentor path, redirect to getting-started
+      if (req.originalUrl === '/mentor') {
+        return res.redirect('/mentor/getting-started');
+        //return res.redirect(`https://${process.env.IP}:3000/mentor/getting-started`);
+      }
+    } 
+    // If the user is a student
+    else if (data.role === 'student') {
+      // Only allow access to student routes, deny access to mentor routes
+      if (req.path.startsWith('/mentor')) {
+        return res.status(403).render('unauthorized', { 
+          message: 'As a student, you do not have access to mentor pages.'
+        });
+      }
+      
+      // If they're at the root student path, redirect to getting-started
+      if (req.originalUrl === '/student') {
+        return res.redirect('/student/getting-started');
+        //return res.redirect(`https://${process.env.IP}:3000/student/getting-started`);
+      }
+    }
+    // If unauthorized
     else if (data.role === 'unauthorized') {
       // Redirect to login page with unauthorized message
       return res.redirect('/login?error=unauthorized&message=Your%20email%20is%20not%20registered%20in%20our%20system.%20Please%20contact%20Dr.%20Anderson.');

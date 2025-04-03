@@ -109,6 +109,7 @@
     async function fetchStudents() {
       try {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/students/`);
+        //const response = await fetch('http://localhost:8000/api/students/');
         if (!response.ok) {
           throw new Error('Failed to fetch students');
         }
@@ -122,6 +123,7 @@
     // Function to fetch current mentor's session details
     async function fetchMentorDetails() {
       try {
+      //const response = await fetch('http://localhost:8000/authapp/debug-session/', {
         const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/debug-session/`, {
           credentials: 'include',  // Include cookies for session-based auth
         });
@@ -139,6 +141,7 @@
     async function fetchStudentMentor(studentId) {
       try {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/mentor/`);
+        //const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentor/`);
         if (!response.ok) {
           return null;
         }
@@ -153,6 +156,7 @@
     async function fetchStudentInterestForm(studentId) {
       try {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/details/`);
+        //const response = await fetch(`http://localhost:8000/api/student/${studentId}/details/`);
         if (!response.ok) {
           throw new Error('Failed to fetch student details');
         }
@@ -167,6 +171,7 @@
     async function fetchStudentMentorship(studentId) {
       try {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/mentorship/`);
+        //const response = await fetch(`http://localhost:8000/api/student/${studentId}/mentorship/`);
         if (!response.ok) {
           throw new Error('Failed to fetch mentorship');
         }
@@ -181,6 +186,7 @@
     async function fetchMeetingLogs(mentorshipId) {
       try {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/mentorship/${mentorshipId}/meetings/`);
+        //const response = await fetch(`http://localhost:8000/api/mentorship/${mentorshipId}/meetings/`);
         if (!response.ok) {
           throw new Error('Failed to fetch meeting logs');
         }
@@ -194,6 +200,7 @@
     // Function to update meeting log
     async function updateMeetingLog(meetingId, meetingData) {
       try {
+      //const response = await fetch(`http://localhost:8000/api/meeting/${meetingId}/update/`, {
         const response = await fetch(`https://<%= process.env.IP %>:8000/api/meeting/${meetingId}/update/`, {
           method: 'POST',
           headers: {
@@ -443,7 +450,7 @@
                   <td>
                     <div class="mentor-notes-display">${meeting.mentor_notes || 'N/A'}</div>
                     <div class="mentor-notes-edit" style="display: none;">
-                      <textarea class="form-control mentor-notes-textarea" rows="3">${meeting.mentor_notes || ''}</textarea>
+                      <textarea class="form-control mentor-notes-textarea" rows="3" maxlength="2500">${meeting.mentor_notes || ''}</textarea>
                       <div class="mt-2 d-flex justify-content-end">
                         <button class="btn btn-sm btn-secondary me-2 cancel-edit-btn">Cancel</button>
                         <button class="btn btn-sm btn-primary save-notes-btn">Save</button>
