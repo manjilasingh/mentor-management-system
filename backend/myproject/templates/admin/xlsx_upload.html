@@ -1,0 +1,77 @@
+{% extends "admin/base_site.html" %}
+
+{% block extrahead %}
+<style>
+  .custom-file-container {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 10px 0;
+  }
+
+  .custom-file-label {
+    background: #79aec8;
+    padding: 8px 15px;
+    border-radius: 4px;
+    color: #fff;
+    cursor: pointer;
+    font-weight: bold;
+    transition: background 0.3s;
+    display: inline-block;
+  }
+
+  .custom-file-label:hover {
+    background: #609ab6;
+  }
+
+  .file-name {
+    font-style: italic;
+    color: #ccc;
+  }
+
+  /* Hide default file input */
+  .hidden-file-input {
+    display: none;
+  }
+</style>
+
+<script>
+  document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('id_file');
+    const fileLabel = document.querySelector('.custom-file-label');
+    const fileName = document.querySelector('.file-name');
+    
+    fileLabel.addEventListener('click', function() {
+      fileInput.click();
+    });
+
+    fileInput.addEventListener('change', function() {
+      if (this.files.length > 0) {
+        fileName.textContent = this.files[0].name;
+      } else {
+        fileName.textContent = "No file chosen";
+      }
+    });
+  });
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="module">
+  <h1>Upload XLSX File</h1>
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    <fieldset class="module aligned">
+      <div class="custom-file-container">
+        <span class="custom-file-label">Choose File</span>
+        <input type="file" name="xlsx_file" id="id_file" class="hidden-file-input" accept=".xlsx, .xls">
+        <span class="file-name">No file chosen</span>
+      </div>
+    </fieldset>
+    <div class="submit-row">
+      <input type="submit" value="Upload" class="default" />
+    </div>
+  </form>
+</div>
+{% endblock %}
+  
