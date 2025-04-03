@@ -15,10 +15,11 @@ python manage.py collectstatic --no-input
 
 # Create a superuser if it doesn't exist
 echo "Checking for superuser..."
-echo "from django.contrib.auth import get_user_model; \
+echo "import os; \
+      from django.contrib.auth import get_user_model; \
       User = get_user_model(); \
       User.objects.filter(is_superuser=True).exists() or \
-      User.objects.create_superuser('admin', 'admin@example.com', 'adminpassword')" | python manage.py shell
+      User.objects.create_superuser('admin', 'admin@example.com', os.getenv('ADMIN_PASSWORD'))" | python manage.py shell
 
 
 # Decode SSL certificate and key from Base64 and write to files

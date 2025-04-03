@@ -122,7 +122,7 @@ document.getElementById("meeting-log").addEventListener("submit", async (e) => {
         if (response.ok) {
             // alert("Interest Form added successfully!");
             // modal.style.display = "none";
-            window.location.replace(`https://<%= process.env.IP %>:3000/`);
+            window.location.replace(`https://<%= process.env.IP %>:3000/student/getting-started/`);
         } else {
             const err = await response.json();
             alert("Error: " + (err.error || "Unknown error."));
