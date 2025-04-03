@@ -40,6 +40,8 @@ services:
   frontend:
     build: ./frontend
     container_name: my_frontend
+    volumes:
+      - ./frontend:/usr/src/app
     ports:
       - "3000:3000"
     depends_on:
