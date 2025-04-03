@@ -120,7 +120,8 @@
     async function fetchStudentDetails() {
       try {
         // First, get the user role and ID
-        const roleResponse = await fetch('/authapp/api/check-user-role/', {
+      //const roleResponse = await fetch('/authapp/api/check-user-role/', {
+        const roleResponse = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/check-user-role/`, {
           credentials: 'include',  // Include cookies for session-based auth
         });
         
@@ -137,7 +138,8 @@
         studentId = roleData.id;
         
         // Then fetch the student details using the ID
-        const detailsResponse = await fetch(`/api/student/${studentId}/details/`, {
+    //const detailsResponse = await fetch(`/api/student/${studentId}/details/`, {
+        const detailsResponse = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/details/`, {
           credentials: 'include',  // Include cookies for session-based auth
         });
         

@@ -76,7 +76,9 @@
                     <div class="login-form">
                         <h3 class="mb-4">Welcome</h3>
                         <p class="mb-4">Please sign in with your Microsoft account to access the Mentor Management System.</p>
-                        <a href="http://localhost:8000/authapp/microsoft/login" class="btn btn-microsoft btn-lg" id="microsoft-login-btn">
+
+			                  <a href="https://<%= process.env.IP %>:8000/authapp/microsoft/login" class="btn btn-microsoft btn-lg" id="microsoft-login-btn">
+
                             <i class="bi bi-microsoft me-2"></i> Sign in with Microsoft
                         </a>
                         <div class="error-message" id="error-message">
@@ -151,3 +153,4 @@
     </script>
 </body>
 </html> 
+

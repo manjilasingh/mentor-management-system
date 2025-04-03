@@ -5,4 +5,4 @@ router.get('/', (req, res) => {
   res.render('login', { layout: false });
 });
 
-module.exports = router; 
+module.exports = router;

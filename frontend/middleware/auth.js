@@ -1,4 +1,12 @@
 const fetch = require('node-fetch');
+const fs = require('fs');
+const https = require('https');
+
+// Read the self-signed certificate (make sure to mount or copy it in your Docker container)
+const cert = fs.readFileSync('selfsigned.crt');  // The path should point to where the certificate is located
+
+// Create an agent to pass the certificate in the request
+const agent = new https.Agent({ ca: cert });
 
 /**
  * Middleware to check if the user is authenticated
@@ -37,8 +45,10 @@ const requireAuth = async (req, res, next) => {
     
     // Check login status with the backend
     try {
+      // Use backend service name instead of ${process.env.IP} for container communication
+      const backendUrl = `https://backend:8000/authapp/debug-session/`;
       // Use backend service name instead of localhost for container communication
-      const backendUrl = 'http://backend:8000/authapp/debug-session/';
+      //const backendUrl = 'http://backend:8000/authapp/debug-session/';
       
       const response = await fetch(backendUrl, {
         headers: {
@@ -46,7 +56,9 @@ const requireAuth = async (req, res, next) => {
         },
         credentials: 'include',
         // Add a timeout to prevent hanging requests
-        timeout: 3000
+        timeout: 3000,
+        agent: agent
+
       });
       
       // If the request was successful and returned a session
@@ -134,16 +146,45 @@ const checkUserRole = async (req, res, next) => {
     }
     
     // Check if the user is logged in
-    const response = await fetch('http://backend:8000/authapp/api/check-user-role/', {
+    const response = await fetch(`https://backend:8000/authapp/api/check-user-role/`, {
       headers: {
-        cookie: req.headers.cookie || ''
-      },
-      credentials: 'include',
+          cookie: req.headers.cookie || ''
+        },
+        credentials: 'include',
+        // Add a timeout to prevent hanging requests
+        timeout: 3000,
+        agent: agent
     });
 
     if (!response.ok) {
       return res.redirect('/login');
     }
+    
+    /* const data = await response.json();
+    
+    // If the user is a mentor, redirect to mentor routes
+    if (data.role === 'mentor') {
+      // Check if they're already on a mentor route to avoid redirect loops
+      if (!req.originalUrl.startsWith('/mentor')) {
+        return res.redirect('/mentor/getting-started');
+      }
+      // If they're at the root mentor path, redirect to getting-started
+      else if (req.originalUrl === '/mentor') {
+        return res.redirect('/mentor/getting-started');
+      }
+    } 
+    // If the user is a student, redirect to student routes
+    else if (data.role === 'student') {
+      // Check if they're already on a student route to avoid redirect loops
+      if (!req.originalUrl.startsWith('/student')) {
+        return res.redirect(`https://${process.env.IP}:3000/student/getting-started`);
+      }
+      // If they're at the root student path, redirect to getting-started
+      else if (req.originalUrl === '/student') {
+        return res.redirect('/student/getting-started');
+      }
+    } */
+    // Check if the user's role and redirect accordingly
 
     const data = await response.json();
     
@@ -159,6 +200,7 @@ const checkUserRole = async (req, res, next) => {
       // If they're at the root mentor path, redirect to getting-started
       if (req.originalUrl === '/mentor') {
         return res.redirect('/mentor/getting-started');
+        //return res.redirect(`https://${process.env.IP}:3000/mentor/getting-started`);
       }
     } 
     // If the user is a student
@@ -173,6 +215,7 @@ const checkUserRole = async (req, res, next) => {
       // If they're at the root student path, redirect to getting-started
       if (req.originalUrl === '/student') {
         return res.redirect('/student/getting-started');
+        //return res.redirect(`https://${process.env.IP}:3000/student/getting-started`);
       }
     }
     // If unauthorized
@@ -188,4 +231,5 @@ const checkUserRole = async (req, res, next) => {
   }
 };
 
-module.exports = { requireAuth, checkUserRole }; 
+module.exports = { requireAuth, checkUserRole };
+

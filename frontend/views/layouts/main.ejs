@@ -55,7 +55,8 @@
     <script>
         async function checkLoginStatus() {
             try {
-                const response = await fetch('http://localhost:8000/authapp/debug-session/', {
+              //const response = await fetch('http://localhost:8000/authapp/debug-session/', {
+                const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/debug-session/`, {
                     credentials: 'include',  // Include cookies for session-based auth
                 });
 
@@ -79,7 +80,8 @@
             if (session) {
                 // User is logged in
                 loginButton.textContent = 'Logout';
-                loginButton.href = 'http://localhost:8000/authapp/microsoft/logout';
+                loginButton.href = `https://<%= process.env.IP %>:8000/authapp/microsoft/logout`;
+                //loginButton.href = 'http://localhost:8000/authapp/microsoft/logout';
             } else {
                 // User is not logged in
                 loginButton.textContent = 'Login';
