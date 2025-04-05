@@ -55,6 +55,7 @@ app.use(
           "'self'", 
           "https://fonts.gstatic.com", // Allow Google Fonts
           "https://cdn.jsdelivr.net", 
+          "https://cdnjs.cloudflare.com",
           "data:",
         ],
         frameSrc: ["'self'", "*"], // Allow iframes (needed for OAuth)
