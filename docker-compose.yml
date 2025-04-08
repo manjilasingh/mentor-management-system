@@ -57,6 +57,7 @@ services:
       - ./selfsigned.crt:/usr/src/app/selfsigned.crt  # Map to app directory
       - ./selfsigned.key:/usr/src/app/selfsigned.key
       - ./frontend:/usr/src/app
+      - /usr/src/app/node_modules   # Use an anonymous volume to preserve node_modules
 
 volumes:
   pgdata:
