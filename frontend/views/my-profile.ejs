@@ -6,109 +6,67 @@
       View and edit your personal and academic information.
     </p>
 
-    <!-- Student information container (initially hidden) -->
-    <div class="student-info" id="student-info" style="display:none;">
-      <div class="card shadow">
-        <div class="card-body p-5">
-          <div class="row">
-            <div class="col-md-6">
-              <h5>Personal Information</h5>
-              <p><strong>Name:</strong> <span id="student-name"></span></p>
-              
-              <!-- Preferred Name (Editable) -->
-              <div class="mb-3">
-                <div class="d-flex align-items-center">
-                  <strong>Preferred Name:</strong>
-                  <div class="ms-2 flex-grow-1">
-                    <!-- View mode -->
-                    <span id="student-preferred-name" class="view-mode"></span>
-                    <!-- Edit mode (initially hidden) -->
-                    <input type="text" id="edit-preferred-name" class="form-control edit-mode" style="display:none;">
-                  </div>
-                  <button id="edit-preferred-name-btn" class="btn btn-sm btn-outline-primary ms-2">
-                    <i class="fas fa-edit"></i> Edit
-                  </button>
-                </div>
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+          <div class="card-body p-5">
+            <!-- Loading indicator -->
+            <div id="loading-indicator" class="text-center">
+              <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
               </div>
-              
-              <p><strong>Email:</strong> <span id="student-email"></span></p>
-              <p><strong>CWID:</strong> <span id="student-cwid"></span></p>
+              <p class="mt-2">Loading your profile information...</p>
             </div>
-            <div class="col-md-6">
-              <h5>Academic Information</h5>
-              
-              <!-- Major (Editable) -->
-              <div class="mb-3">
-                <div class="d-flex align-items-center">
-                  <strong>Major:</strong>
-                  <div class="ms-2 flex-grow-1">
-                    <!-- View mode -->
-                    <span id="student-major" class="view-mode"></span>
-                    <!-- Edit mode (initially hidden) -->
-                    <select id="edit-major" class="form-select edit-mode" style="display:none;">
-                      <option value="">Select a major</option>
-                      <option value="Computer Science">Computer Science</option>
-                      <option value="Cybersecurity">Cybersecurity</option>
-                    </select>
-                  </div>
-                  <button id="edit-major-btn" class="btn btn-sm btn-outline-primary ms-2">
-                    <i class="fas fa-edit"></i> Edit
-                  </button>
-                </div>
-              </div>
-              
-              <!-- Minor (Editable) -->
-              <div class="mb-3">
-                <div class="d-flex align-items-center">
-                  <strong>Minor:</strong>
-                  <div class="ms-2 flex-grow-1">
-                    <!-- View mode -->
-                    <span id="student-minor" class="view-mode"></span>
-                    <!-- Edit mode (initially hidden) -->
-                    <input type="text" id="edit-minor" class="form-control edit-mode" style="display:none;">
-                  </div>
-                  <button id="edit-minor-btn" class="btn btn-sm btn-outline-primary ms-2">
-                    <i class="fas fa-edit"></i> Edit
-                  </button>
-                </div>
-              </div>
+
+            <!-- Error message -->
+            <div id="error-message" class="alert alert-danger d-none" role="alert">
+              Failed to load your profile information. Please try again later.
             </div>
-          </div>
-          
-          <!-- Save Changes Button (initially hidden) -->
-          <div class="text-center mt-4">
-            <button id="save-changes-btn" class="btn btn-primary" style="display:none;">
-              Save Changes
-            </button>
-            <button id="cancel-changes-btn" class="btn btn-secondary ms-2" style="display:none;">
-              Cancel
-            </button>
-          </div>
-          
-          <!-- Success message -->
-          <div id="success-message" class="alert alert-success mt-3" style="display: none;">
-            Your profile has been updated successfully.
-          </div>
-          
-          <!-- Update error message -->
-          <div id="update-error-message" class="alert alert-danger mt-3" style="display: none;">
-            Failed to update your profile. Please try again.
+
+            <!-- Student information form (initially hidden) -->
+            <form id="profile-form" class="d-none">
+              <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="student-name" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="student-email" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="cwid" class="form-label">CWID</label>
+                <input type="text" class="form-control" id="student-cwid" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="preferred-name" class="form-label">Preferred Name</label>
+                <input type="text" class="form-control" id="edit-preferred-name" required>
+              </div>
+              <div class="mb-3">
+                <label for="major" class="form-label">Major</label>
+                <select id="edit-major" class="form-select">
+                  <option value="">Select a major</option>
+                  <option value="Computer Science">Computer Science</option>
+                  <option value="Cybersecurity">Cybersecurity</option>
+                </select>
+              </div>
+              <div class="mb-3">
+                <label for="minor" class="form-label">Minor</label>
+                <input type="text" class="form-control" id="edit-minor">
+              </div>
+              <div class="text-center">
+                <button type="button" class="btn btn-primary mt-3" id="save-changes-btn">Save Changes</button>
+                <button type="button" class="btn btn-secondary mt-3 ms-2" id="cancel-changes-btn">Cancel</button>
+                <div id="success-message" class="alert alert-success d-none mt-3" role="alert">
+                  Your profile has been updated successfully.
+                </div>
+                <div id="update-error-message" class="alert alert-danger d-none mt-3" role="alert">
+                  Failed to update your profile. Please try again.
+                </div>
+              </div>
+            </form>
           </div>
         </div>
       </div>
-    </div>
-
-    <!-- Loading indicator -->
-    <div id="loading-indicator" class="text-center py-4">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
-      </div>
-      <p class="mt-2">Loading your profile information...</p>
-    </div>
-
-    <!-- Error message -->
-    <div id="error-message" class="alert alert-danger text-center" style="display: none;">
-      <p class="mb-0">Failed to load your profile information. Please try again later.</p>
     </div>
   </div>
 
@@ -120,7 +78,6 @@
     async function fetchStudentDetails() {
       try {
         // First, get the user role and ID
-      //const roleResponse = await fetch('/authapp/api/check-user-role/', {
         const roleResponse = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/check-user-role/`, {
           credentials: 'include',  // Include cookies for session-based auth
         });
@@ -138,7 +95,6 @@
         studentId = roleData.id;
         
         // Then fetch the student details using the ID
-    //const detailsResponse = await fetch(`/api/student/${studentId}/details/`, {
         const detailsResponse = await fetch(`https://<%= process.env.IP %>:8000/api/student/${studentId}/details/`, {
           credentials: 'include',  // Include cookies for session-based auth
         });
@@ -156,27 +112,26 @@
 
     // Display student details
     async function displayStudentDetails() {
+      const loadingIndicator = document.getElementById('loading-indicator');
+      const errorMessage = document.getElementById('error-message');
+      const profileForm = document.getElementById('profile-form');
+      
       // Show loading indicator, hide other elements
-      document.getElementById('loading-indicator').style.display = 'block';
-      document.getElementById('student-info').style.display = 'none';
-      document.getElementById('error-message').style.display = 'none';
+      loadingIndicator.classList.remove('d-none');
+      errorMessage.classList.add('d-none');
+      profileForm.classList.add('d-none');
       
       studentData = await fetchStudentDetails();
       console.log("Student Data in Frontend:", studentData);
       
       // Hide loading indicator
-      document.getElementById('loading-indicator').style.display = 'none';
+      loadingIndicator.classList.add('d-none');
       
       if (studentData) {
         // Populate student information
-        document.getElementById('student-name').textContent = studentData.name || 'N/A';
-        document.getElementById('student-preferred-name').textContent = studentData.preferred_name || 'N/A';
-        document.getElementById('student-email').textContent = studentData.email || 'N/A';
-        document.getElementById('student-cwid').textContent = studentData.cwid || 'N/A';
-        document.getElementById('student-major').textContent = studentData.major || 'N/A';
-        document.getElementById('student-minor').textContent = studentData.minor || 'N/A';
-        
-        // Populate the edit fields
+        document.getElementById('student-name').value = studentData.name || '';
+        document.getElementById('student-email').value = studentData.email || '';
+        document.getElementById('student-cwid').value = studentData.cwid || '';
         document.getElementById('edit-preferred-name').value = studentData.preferred_name || '';
         
         // Set the selected option in the major dropdown
@@ -197,76 +152,22 @@
         document.getElementById('edit-minor').value = studentData.minor || '';
         
         // Show student info container
-        document.getElementById('student-info').style.display = 'block';
+        profileForm.classList.remove('d-none');
       } else {
         // Show error message
-        document.getElementById('error-message').style.display = 'block';
-      }
-    }
-    
-    // Function to toggle edit mode for a field
-    function toggleEditMode(fieldName) {
-      const viewElement = document.getElementById(`student-${fieldName}`);
-      const editElement = document.getElementById(`edit-${fieldName}`);
-      const editButton = document.getElementById(`edit-${fieldName}-btn`);
-      
-      if (viewElement.style.display !== 'none') {
-        // Switch to edit mode
-        viewElement.style.display = 'none';
-        editElement.style.display = 'block';
-        editButton.innerHTML = '<i class="fas fa-times"></i> Cancel';
-        
-        // Show save button if any field is in edit mode
-        document.getElementById('save-changes-btn').style.display = 'inline-block';
-        document.getElementById('cancel-changes-btn').style.display = 'inline-block';
-      } else {
-        // Switch back to view mode
-        viewElement.style.display = 'inline';
-        editElement.style.display = 'none';
-        editButton.innerHTML = '<i class="fas fa-edit"></i> Edit';
-        
-        // Reset the edit field value
-        if (fieldName === 'major') {
-          // Reset the major dropdown
-          const majorSelect = document.getElementById('edit-major');
-          if (studentData.major) {
-            // Find and select the matching option
-            for (let i = 0; i < majorSelect.options.length; i++) {
-              if (majorSelect.options[i].value === studentData.major) {
-                majorSelect.selectedIndex = i;
-                break;
-              }
-            }
-          } else {
-            // If no major is set, select the empty option
-            majorSelect.selectedIndex = 0;
-          }
-        } else {
-          // For text inputs
-          editElement.value = studentData[fieldName] || '';
-        }
-        
-        // Check if any field is still in edit mode
-        const stillEditing = ['preferred-name', 'major', 'minor'].some(field => 
-          document.getElementById(`student-${field}`).style.display === 'none'
-        );
-        
-        // Hide save button if no field is in edit mode
-        if (!stillEditing) {
-          document.getElementById('save-changes-btn').style.display = 'none';
-          document.getElementById('cancel-changes-btn').style.display = 'none';
-        }
+        errorMessage.classList.remove('d-none');
       }
     }
     
     // Function to save changes
     async function saveChanges() {
       // Show loading indicator
-      document.getElementById('loading-indicator').style.display = 'block';
+      document.getElementById('loading-indicator').classList.remove('d-none');
+      document.getElementById('profile-form').classList.add('d-none');
       
       // Hide messages
-      document.getElementById('success-message').style.display = 'none';
-      document.getElementById('update-error-message').style.display = 'none';
+      document.getElementById('success-message').classList.add('d-none');
+      document.getElementById('update-error-message').classList.add('d-none');
       
       // Get updated values
       const updatedData = {
@@ -287,7 +188,8 @@
         });
         
         // Hide loading indicator
-        document.getElementById('loading-indicator').style.display = 'none';
+        document.getElementById('loading-indicator').classList.add('d-none');
+        document.getElementById('profile-form').classList.remove('d-none');
         
         if (response.ok) {
           // Update was successful
@@ -296,92 +198,52 @@
           // Update the global studentData
           studentData = { ...studentData, ...updatedData };
           
-          // Update display values
-          document.getElementById('student-preferred-name').textContent = updatedData.preferred_name || 'N/A';
-          document.getElementById('student-major').textContent = updatedData.major || 'N/A';
-          document.getElementById('student-minor').textContent = updatedData.minor || 'N/A';
-          
-          // Reset all fields to view mode
-          ['preferred-name', 'major', 'minor'].forEach(field => {
-            const viewElement = document.getElementById(`student-${field}`);
-            const editElement = document.getElementById(`edit-${field}`);
-            const editButton = document.getElementById(`edit-${field}-btn`);
-            
-            viewElement.style.display = 'inline';
-            editElement.style.display = 'none';
-            editButton.innerHTML = '<i class="fas fa-edit"></i> Edit';
-          });
-          
-          // Hide save button
-          document.getElementById('save-changes-btn').style.display = 'none';
-          document.getElementById('cancel-changes-btn').style.display = 'none';
-          
           // Show success message
-          document.getElementById('success-message').style.display = 'block';
+          document.getElementById('success-message').classList.remove('d-none');
           
           // Hide success message after 3 seconds
           setTimeout(() => {
-            document.getElementById('success-message').style.display = 'none';
+            document.getElementById('success-message').classList.add('d-none');
           }, 3000);
         } else {
           // Update failed
-          document.getElementById('update-error-message').style.display = 'block';
+          document.getElementById('update-error-message').classList.remove('d-none');
         }
       } catch (error) {
         console.error('Error updating student details:', error);
-        document.getElementById('loading-indicator').style.display = 'none';
-        document.getElementById('update-error-message').style.display = 'block';
+        document.getElementById('loading-indicator').classList.add('d-none');
+        document.getElementById('profile-form').classList.remove('d-none');
+        document.getElementById('update-error-message').classList.remove('d-none');
       }
     }
     
-    // Function to cancel all changes
+    // Function to cancel changes
     function cancelChanges() {
-      // Reset all fields to view mode
-      ['preferred-name', 'major', 'minor'].forEach(field => {
-        const viewElement = document.getElementById(`student-${field}`);
-        const editElement = document.getElementById(`edit-${field}`);
-        const editButton = document.getElementById(`edit-${field}-btn`);
-        
-        viewElement.style.display = 'inline';
-        editElement.style.display = 'none';
-        editButton.innerHTML = '<i class="fas fa-edit"></i> Edit';
-        
-        // Reset the edit field value
-        if (field === 'major') {
-          // Reset the major dropdown
-          const majorSelect = document.getElementById('edit-major');
-          if (studentData.major) {
-            // Find and select the matching option
-            for (let i = 0; i < majorSelect.options.length; i++) {
-              if (majorSelect.options[i].value === studentData.major) {
-                majorSelect.selectedIndex = i;
-                break;
-              }
-            }
-          } else {
-            // If no major is set, select the empty option
-            majorSelect.selectedIndex = 0;
-          }
-        } else {
-          // For text inputs
-          editElement.value = studentData[field] || '';
-        }
-      });
+      // Reset form to original values
+      document.getElementById('edit-preferred-name').value = studentData.preferred_name || '';
       
-      // Hide save and cancel buttons
-      document.getElementById('save-changes-btn').style.display = 'none';
-      document.getElementById('cancel-changes-btn').style.display = 'none';
+      // Reset the major dropdown
+      const majorSelect = document.getElementById('edit-major');
+      if (studentData.major) {
+        // Find and select the matching option
+        for (let i = 0; i < majorSelect.options.length; i++) {
+          if (majorSelect.options[i].value === studentData.major) {
+            majorSelect.selectedIndex = i;
+            break;
+          }
+        }
+      } else {
+        // If no major is set, select the empty option
+        majorSelect.selectedIndex = 0;
+      }
+      
+      document.getElementById('edit-minor').value = studentData.minor || '';
     }
     
     // Initialize the page
     document.addEventListener('DOMContentLoaded', function() {
       // Load student details
-    displayStudentDetails();
-      
-      // Set up event listeners for edit buttons
-      document.getElementById('edit-preferred-name-btn').addEventListener('click', () => toggleEditMode('preferred-name'));
-      document.getElementById('edit-major-btn').addEventListener('click', () => toggleEditMode('major'));
-      document.getElementById('edit-minor-btn').addEventListener('click', () => toggleEditMode('minor'));
+      displayStudentDetails();
       
       // Set up event listener for save button
       document.getElementById('save-changes-btn').addEventListener('click', saveChanges);

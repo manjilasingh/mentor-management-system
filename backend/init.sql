@@ -36,14 +36,14 @@ CREATE TABLE meeting_log (
 );
 
 INSERT INTO students (id, name, email, cwid, preferred_name, major, minor) VALUES
-(1, 'Andrew Hahn', 'testahahn1@crimson.ua.edu', '12345678', 'Andy', 'Computer Science', ''),
+(1, 'Andrew Hahn', 'ahahn1@crimson.ua.edu', '12345678', 'Andy', 'Computer Science', ''),
 (2, 'Bob Smith', 'testahahn1@crimson.ua.edu', '17654321', 'Bob', 'Cybersecurity', 'Cyber Criminology'),
 (3, 'Charlie Brown', 'cbrown@crimson.ua.edu', '11223344', 'Charlie', 'Cybersecurity', ''),
 (4, 'Diana Prince', 'dprince@crimson.ua.edu', '12332211', 'Diana', 'Computer Science', 'Mathematics'),
 (5, 'Edward Elric', 'eelricn@crimson.ua.edu', '1224376', 'Edward', 'Computer Science', 'Spanish');
 
 INSERT INTO mentors (id, name, photo, title, research_areas, office, office_hours, phone, email) VALUES
-(1, 'Dr. Sinan Al-Ani', 'https://eng.ua.edu/wp-content/uploads/2024/08/2408037_MW_004_sinan_al-ani-e1726175673440.jpg', 'Assistant Professor', '{"Computer Privacy", "Computer Security", "Machine Learning"}', '3030 Cyber Hall', '2-4pm Tue/Thur', '(205) 348-1663', 'ahahn1@crimson.ua.edu'),--'sanoman@ua.edu'),
+(1, 'Dr. Sinan Al-Ani', 'https://eng.ua.edu/wp-content/uploads/2024/08/2408037_MW_004_sinan_al-ani-e1726175673440.jpg', 'Assistant Professor', '{"Computer Privacy", "Computer Security", "Machine Learning"}', '3030 Cyber Hall', '2-4pm Tue/Thur', '(205) 348-1663', 'testahahn1@crimson.ua.edu'),--'sanoman@ua.edu'),
 (2, 'Dr. Ahmad Alsharif', 'https://eng.ua.edu/wp-content/uploads/2022/08/2209032_BH_078_Ahmad_Alsharif-e1666621818169.jpg', 'Assistant Professor', '{"Applied Cryptography", "Security and Privacy", "Trustworthy Computing"}', '3016 Cyber Hall', '2-4pm Tue/Thur', 'N/A', 'ahmad.alsharif@ua.edu'),
 (3, 'Dr. Monica Anderson Herzog', 'https://eng.ua.edu/wp-content/uploads/2020/01/Anderson_Monica-800x1000-1-e1710267076983.jpg', 'Associate Professor', '{"Robotics"}', '3059 Cyber Hall', '2-4pm Tue/Thur', '(205) 348-1667', 'anderson@cs.ua.edu'),
 (4, 'Dr. Travis Atkison', 'https://eng.ua.edu/wp-content/uploads/2020/01/2209032_BH_149_Travis_Atkison-e1670424911702.jpg', 'Associate Professor', '{"Computer Security", "Machine Learning", "Software Engineering"}', '3057 Cyber Hall', '2-4pm Tue/Thur', '(205) 348-4740', 'atkison@cs.ua.edu'),
