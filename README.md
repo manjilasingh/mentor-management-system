@@ -16,21 +16,20 @@ We are using **Django REST Framework** for the API.
 ---
 
 ## Running the project
+ - Change the two IP variables in docker-compose.yml to match public IP of deployment machine (127.0.0.1 for localhost)
  - Create a file called .env in the home directory
- - Paste the following into it
+ - Enter your desired passwords (these are examples)
       ```bash
-      POSTGRES_DB=mentor_matching
-      POSTGRES_USER=postgres
-      POSTGRES_PASSWORD=postgres
-      DB_HOST=db
-      DB_PORT=5432
+      ADMIN_PASSWORD=ubykvtcehcdi
+      POSTGRES_PASSWORD=nisvh8prvite
+      DB_PASSWORD=edj0segoyaedbh
  - Run 'docker-compose up --build'
- - Access the backend on your browser with '34.170.92.44:8000/admin'
- - Access the frontend on your browser with '34.170.92.44:3000'
+ - Access the backend on your browser with '34.170.92.44:8000/admin' (or whatever your IP is)
+ - Access the frontend on your browser with '34.170.92.44:3000' (or whatever your IP is)
 
 ## Creating a backend superuser
  - this is done automatically when you first run docker-compose up --build
- - see /backend/entrypoint.sh for django admin superuser login credentials
+ - see .env file you created for this superuser's admin password
 
  ## Database Troubleshooting
  - If any changes are made to the init.sql file, you will need to remove the volumes to reload this file when building the container
