@@ -382,6 +382,7 @@
                                         <th style="width: 25%">Date</th>
                                         <th style="width: 35%">Student Notes</th>
                                         <th style="width: 40%">Mentor Notes</th>
+                                        <th style="width: 40%">Meeting Summary</th>
                                     </tr>
                                 </thead>
                                 <tbody></tbody>
@@ -401,6 +402,7 @@
                                     <td>${formattedDate}</td>
                                     <td>${meeting.student_notes || 'N/A'}</td>
                                     <td>${meeting.mentor_notes || 'N/A'}</td>
+                                    <td>${meeting.interest_summary || 'N/A'}</td>
                                 `;
                                 
                                 tbody.appendChild(row);
