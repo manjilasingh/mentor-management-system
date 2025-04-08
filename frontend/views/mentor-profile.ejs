@@ -162,7 +162,7 @@
 
       try {
         // Fetch the current mentor's data
-        const response = await fetch('http://localhost:8000/authapp/api/current-mentor/', {
+        const response = await fetch(`https://<%= process.env.IP %>:8000/authapp/api/current-mentor/`, {
           credentials: 'include'
         });
 
@@ -214,7 +214,7 @@
         saveError.classList.add('d-none');
 
         try {
-          const response = await fetch(`http://localhost:8000/api/mentor/${mentorId}/update/`, {
+          const response = await fetch(`https://<%= process.env.IP %>:8000/api/mentor/${mentorId}/update/`, {
             method: 'POST',
             credentials: 'include',
             headers: {
