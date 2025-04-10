@@ -23,7 +23,7 @@ We are using **Django REST Framework** for the API.
       ADMIN_PASSWORD=secure_password_1
       POSTGRES_PASSWORD=secure_password_2
       DB_PASSWORD=secure_password_2
- - POSTGRES_PASSWORD and DB_PASSWORD must match! POSTGRES_PASSWORD is the password the database accepts and DB_PASSWORD is the password is the password the backend tries to use to access that database.
+ - POSTGRES_PASSWORD and DB_PASSWORD must match! POSTGRES_PASSWORD is the password the database accepts and DB_PASSWORD is the password the backend tries to use to access that database.
  - Run 'docker-compose up --build'
  - Access the backend on your browser with '127.0.0.1:8000/admin' (or whatever your IP is)
  - Access the frontend on your browser with '127.0.0.1:3000' (or whatever your IP is)
