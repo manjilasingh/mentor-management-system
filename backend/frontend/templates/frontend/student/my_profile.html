@@ -1,0 +1,232 @@
+{% extends "frontend/base_student.html" %}
+
+{% block content %}
+<body class="page-section" id="my-profile">
+  <div class="container px-4 px-lg-5">
+    <h2 class="text-center mt-0">My Profile</h2>
+    <hr class="divider" />
+    <p class="text-center text-muted">
+      View and edit your personal and academic information.
+    </p>
+
+    {% if student %}
+    <div class="student-info" id="student-info">
+      <div class="card shadow">
+        <div class="card-body p-5">
+          <div class="row">
+            <div class="col-md-6">
+              <h5>Personal Information</h5>
+              <p><strong>Name:</strong> <span id="student-name">{{ student.name|default:"N/A" }}</span></p>
+
+              <!-- Preferred Name (Editable) -->
+              <div class="mb-3">
+                <div class="d-flex align-items-center">
+                  <strong>Preferred Name:</strong>
+                  <div class="ms-2 flex-grow-1">
+                    <span id="student-preferred-name" class="view-mode">{{ student.preferred_name|default:"N/A" }}</span>
+                    <input type="text" id="edit-preferred-name" class="form-control edit-mode" style="display:none;"
+                           value="{{ student.preferred_name|default:'' }}">
+                  </div>
+                  <button id="edit-preferred-name-btn" class="btn btn-sm btn-outline-primary ms-2">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                </div>
+              </div>
+
+              <p><strong>Email:</strong> <span id="student-email">{{ student.email|default:"N/A" }}</span></p>
+              <p><strong>CWID:</strong> <span id="student-cwid">{{ student.cwid|default:"N/A" }}</span></p>
+            </div>
+            <div class="col-md-6">
+              <h5>Academic Information</h5>
+
+              <!-- Major (Editable) -->
+              <div class="mb-3">
+                <div class="d-flex align-items-center">
+                  <strong>Major:</strong>
+                  <div class="ms-2 flex-grow-1">
+                    <span id="student-major" class="view-mode">{{ student.major|default:"N/A" }}</span>
+                    <select id="edit-major" class="form-select edit-mode" style="display:none;">
+                      <option value="">Select a major</option>
+                      <option value="Computer Science" {% if student.major == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                      <option value="Cybersecurity" {% if student.major == "Cybersecurity" %}selected{% endif %}>Cybersecurity</option>
+                    </select>
+                  </div>
+                  <button id="edit-major-btn" class="btn btn-sm btn-outline-primary ms-2">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                </div>
+              </div>
+
+              <!-- Minor (Editable) -->
+              <div class="mb-3">
+                <div class="d-flex align-items-center">
+                  <strong>Minor:</strong>
+                  <div class="ms-2 flex-grow-1">
+                    <span id="student-minor" class="view-mode">{{ student.minor|default:"N/A" }}</span>
+                    <input type="text" id="edit-minor" class="form-control edit-mode" style="display:none;"
+                           value="{{ student.minor|default:'' }}">
+                  </div>
+                  <button id="edit-minor-btn" class="btn btn-sm btn-outline-primary ms-2">
+                    <i class="fas fa-edit"></i> Edit
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Save Changes Button (initially hidden) -->
+          <div class="text-center mt-4">
+            <button id="save-changes-btn" class="btn btn-primary" style="display:none;">
+              Save Changes
+            </button>
+            <button id="cancel-changes-btn" class="btn btn-secondary ms-2" style="display:none;">
+              Cancel
+            </button>
+          </div>
+
+          <!-- Success message -->
+          <div id="success-message" class="alert alert-success mt-3" style="display: none;">
+            Your profile has been updated successfully.
+          </div>
+
+          <!-- Update error message -->
+          <div id="update-error-message" class="alert alert-danger mt-3" style="display: none;">
+            Failed to update your profile. Please try again.
+          </div>
+        </div>
+      </div>
+    </div>
+    {% else %}
+    <div class="alert alert-danger text-center">
+      <p class="mb-0">Failed to load your profile information. Please try again later.</p>
+    </div>
+    {% endif %}
+  </div>
+</body>
+{% endblock %}
+
+{% block extra_js %}
+{% if student %}
+<script>
+    const studentId = {{ student_id }};
+    const studentData = {
+        preferred_name: "{{ student.preferred_name|default:''|escapejs }}",
+        major: "{{ student.major|default:''|escapejs }}",
+        minor: "{{ student.minor|default:''|escapejs }}"
+    };
+
+    function toggleEditMode(fieldName) {
+      const viewElement = document.getElementById(`student-${fieldName}`);
+      const editElement = document.getElementById(`edit-${fieldName}`);
+      const editButton = document.getElementById(`edit-${fieldName}-btn`);
+
+      if (viewElement.style.display !== 'none') {
+        viewElement.style.display = 'none';
+        editElement.style.display = 'block';
+        editButton.innerHTML = '<i class="fas fa-times"></i> Cancel';
+        document.getElementById('save-changes-btn').style.display = 'inline-block';
+        document.getElementById('cancel-changes-btn').style.display = 'inline-block';
+      } else {
+        viewElement.style.display = 'inline';
+        editElement.style.display = 'none';
+        editButton.innerHTML = '<i class="fas fa-edit"></i> Edit';
+
+        if (fieldName === 'major') {
+          const majorSelect = document.getElementById('edit-major');
+          for (let i = 0; i < majorSelect.options.length; i++) {
+            if (majorSelect.options[i].value === studentData.major) {
+              majorSelect.selectedIndex = i;
+              break;
+            }
+          }
+        } else {
+          editElement.value = studentData[fieldName] || '';
+        }
+
+        const stillEditing = ['preferred-name', 'major', 'minor'].some(field =>
+          document.getElementById(`student-${field}`).style.display === 'none'
+        );
+        if (!stillEditing) {
+          document.getElementById('save-changes-btn').style.display = 'none';
+          document.getElementById('cancel-changes-btn').style.display = 'none';
+        }
+      }
+    }
+
+    async function saveChanges() {
+      document.getElementById('success-message').style.display = 'none';
+      document.getElementById('update-error-message').style.display = 'none';
+
+      const updatedData = {
+        preferred_name: document.getElementById('edit-preferred-name').value,
+        major: document.getElementById('edit-major').value,
+        minor: document.getElementById('edit-minor').value
+      };
+
+      try {
+        const response = await fetch(`/api/student/${studentId}/update/`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(updatedData)
+        });
+
+        if (response.ok) {
+          Object.assign(studentData, updatedData);
+          document.getElementById('student-preferred-name').textContent = updatedData.preferred_name || 'N/A';
+          document.getElementById('student-major').textContent = updatedData.major || 'N/A';
+          document.getElementById('student-minor').textContent = updatedData.minor || 'N/A';
+
+          ['preferred-name', 'major', 'minor'].forEach(field => {
+            document.getElementById(`student-${field}`).style.display = 'inline';
+            document.getElementById(`edit-${field}`).style.display = 'none';
+            document.getElementById(`edit-${field}-btn`).innerHTML = '<i class="fas fa-edit"></i> Edit';
+          });
+
+          document.getElementById('save-changes-btn').style.display = 'none';
+          document.getElementById('cancel-changes-btn').style.display = 'none';
+          document.getElementById('success-message').style.display = 'block';
+          setTimeout(() => {
+            document.getElementById('success-message').style.display = 'none';
+          }, 3000);
+        } else {
+          document.getElementById('update-error-message').style.display = 'block';
+        }
+      } catch (error) {
+        console.error('Error updating student details:', error);
+        document.getElementById('update-error-message').style.display = 'block';
+      }
+    }
+
+    function cancelChanges() {
+      ['preferred-name', 'major', 'minor'].forEach(field => {
+        document.getElementById(`student-${field}`).style.display = 'inline';
+        document.getElementById(`edit-${field}`).style.display = 'none';
+        document.getElementById(`edit-${field}-btn`).innerHTML = '<i class="fas fa-edit"></i> Edit';
+
+        if (field === 'major') {
+          const majorSelect = document.getElementById('edit-major');
+          for (let i = 0; i < majorSelect.options.length; i++) {
+            if (majorSelect.options[i].value === studentData.major) {
+              majorSelect.selectedIndex = i;
+              break;
+            }
+          }
+        } else {
+          document.getElementById(`edit-${field}`).value = studentData[field] || '';
+        }
+      });
+      document.getElementById('save-changes-btn').style.display = 'none';
+      document.getElementById('cancel-changes-btn').style.display = 'none';
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+      document.getElementById('edit-preferred-name-btn').addEventListener('click', () => toggleEditMode('preferred-name'));
+      document.getElementById('edit-major-btn').addEventListener('click', () => toggleEditMode('major'));
+      document.getElementById('edit-minor-btn').addEventListener('click', () => toggleEditMode('minor'));
+      document.getElementById('save-changes-btn').addEventListener('click', saveChanges);
+      document.getElementById('cancel-changes-btn').addEventListener('click', cancelChanges);
+    });
+</script>
+{% endif %}
+{% endblock %}

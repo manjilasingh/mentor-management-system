@@ -1,0 +1,101 @@
+{% extends "frontend/base_mentor.html" %}
+
+{% block content %}
+<!-- Mentor Dashboard Header -->
+<header class="bg-primary bg-gradient text-white py-5">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h1 class="fw-bold">Mentor Dashboard</h1>
+                <p class="lead">Welcome to your mentor portal. Manage your student mentees and track their progress.</p>
+            </div>
+        </div>
+    </div>
+</header>
+
+<!-- Main Dashboard Section -->
+<section class="mentor-dashboard-section">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-lg-8 text-center mb-5">
+                <h2>Mentor Portal</h2>
+                <hr class="divider" />
+                <p class="text-muted mb-5">
+                    As a mentor, you can view all students in the system and manage your assigned mentees.
+                </p>
+            </div>
+        </div>
+
+        <div class="row gx-4 gx-lg-5">
+            <!-- View All Students Card -->
+            <div class="col-lg-6 col-md-6 mb-4">
+                <div class="mentor-dashboard-card card shadow">
+                    <div class="card-body text-center">
+                        <i class="bi bi-people-fill text-primary mb-3" style="font-size: 2.5rem;"></i>
+                        <h3 class="card-title">All Students</h3>
+                        <p class="card-text">
+                            View all students in the system and their assigned mentors.
+                        </p>
+                        <a href="/mentor/mentor-directory/" class="btn btn-primary">View All Students</a>
+                    </div>
+                </div>
+            </div>
+
+            <!-- My Students Card -->
+            <div class="col-lg-6 col-md-6 mb-4">
+                <div class="mentor-dashboard-card card shadow">
+                    <div class="card-body text-center">
+                        <i class="bi bi-person-check-fill text-primary mb-3" style="font-size: 2.5rem;"></i>
+                        <h3 class="card-title">My Students</h3>
+                        <p class="card-text">
+                            View and manage your assigned student mentees.
+                        </p>
+                        <a href="/mentor/meet-my-mentor/" class="btn btn-primary">View My Students</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- About Section -->
+<section class="mentor-about-section">
+    <div class="container px-4 px-lg-5">
+        <div class="row gx-4 gx-lg-5 justify-content-center">
+            <div class="col-lg-8 text-center">
+                <h2>About the Mentor Portal</h2>
+                <hr class="divider" />
+                <p class="text-muted mb-5">
+                    The Mentor Portal provides tools to help you guide and support your student mentees.
+                </p>
+            </div>
+        </div>
+
+        <div class="row gx-4 gx-lg-5">
+            <div class="col-lg-4 col-md-6 text-center mentor-feature-item">
+                <i class="bi bi-calendar-check"></i>
+                <h3 class="h4 mb-2">Schedule Meetings</h3>
+                <p class="text-muted mb-0">
+                    Schedule and manage meetings with your student mentees.
+                </p>
+            </div>
+
+            <div class="col-lg-4 col-md-6 text-center mentor-feature-item">
+                <i class="bi bi-graph-up"></i>
+                <h3 class="h4 mb-2">Track Progress</h3>
+                <p class="text-muted mb-0">
+                    Monitor your mentees' academic and professional progress.
+                </p>
+            </div>
+
+            <div class="col-lg-4 col-md-6 text-center mentor-feature-item">
+                <i class="bi bi-chat-dots"></i>
+                <h3 class="h4 mb-2">Provide Feedback</h3>
+                <p class="text-muted mb-0">
+                    Give constructive feedback to help your mentees grow.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

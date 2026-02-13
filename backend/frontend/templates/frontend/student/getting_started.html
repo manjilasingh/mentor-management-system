@@ -1,0 +1,44 @@
+{% extends "frontend/base_student.html" %}
+
+{% block content %}
+<body class="page-section d-flex flex-column min-vh-100 justify-content-center" id="getting-started">
+    <div class="container px-4 px-lg-5 text-center">
+        <h2 class="mt-0">Getting Started</h2>
+        <hr class="divider" />
+        <p class="mb-5">
+            Welcome to the CS Mentor Hub. Follow the steps below to get started:
+        </p>
+
+        <div class="row justify-content-center">
+            <div class="col-md-3 text-center mt-5">
+                <i class="fas fa-sign-in-alt fa-3x" style="color: #9e1b32;"></i>
+                <h4 class="mt-3">Log In</h4>
+                <p class="mb-3 text-muted">Sign in using your Microsoft crimson email</p>
+            </div>
+            <div class="col-md-3 text-center mt-5">
+                <a href="/student/meet-my-mentor/" class="text-decoration-none text-reset">
+                <i class="fas fa-user-tie fa-3x" style="color: #9e1b32;"></i>
+                <h4 class="mt-3">Find Mentor</h4>
+                <p class="mb-3 text-muted">Locate your assigned mentor</p>
+                </a>
+            </div>
+            <div class="col-md-3 text-center mt-5">
+                <a href="/student/mentor-directory/" class="text-decoration-none text-reset">
+                    <i class="fas fa-users fa-3x" style="color: #9e1b32;"></i>
+                    <h4 class="mt-3">Mentor Directory</h4>
+                    <p class="mb-3 text-muted">
+                        Browse mentor directory to check office hours
+                    </p>
+                </a>
+            </div>
+            <div class="col-md-3 text-center mt-5">
+                <a href="/student/meeting-log/" class="text-decoration-none text-reset">
+                <i class="fas fa-edit fa-3x" style="color: #9e1b32;"></i>
+                <h4 class="mt-3">Fill Interest Form</h4>
+                <p class="mb-3 text-muted">Provide details during mentor meetings</p>
+                </a>
+            </div>
+        </div>
+    </div>
+</body>
+{% endblock %}

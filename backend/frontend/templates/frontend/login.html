@@ -1,0 +1,120 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="utf-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no" />
+        <meta name="description" content="" />
+        <meta name="author" content="" />
+        <title>Mentor Management System</title>
+        <link rel="icon" type="image/x-icon" href="{% static 'frontend/images/favicon.ico' %}" />
+        <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.5.0/font/bootstrap-icons.css" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Merriweather+Sans:400,700" rel="stylesheet" />
+        <link href="https://fonts.googleapis.com/css?family=Merriweather:400,300,300italic,400italic,700,700italic" rel="stylesheet" type="text/css" />
+        <link href="https://cdnjs.cloudflare.com/ajax/libs/SimpleLightbox/2.1.0/simpleLightbox.min.css" rel="stylesheet" />
+        <link href="{% static 'frontend/css/styles.css' %}" rel="stylesheet" />
+        <style>
+            .login-logo {
+                margin-bottom: 30px;
+            }
+            .btn-microsoft {
+                background-color: #9e1b32;
+                color: white;
+                padding: 12px 24px;
+                font-weight: 500;
+                margin-top: 20px;
+                transition: all 0.3s ease;
+            }
+            .btn-microsoft:hover {
+                background-color: #721425;
+                color: white;
+                transform: translateY(-2px);
+                box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            }
+            .error-message {
+                color: yellow;
+                margin-top: 15px;
+                display: none;
+            }
+            .unauthorized-message {
+                color: #fd7e14;
+                background-color: #fff3cd;
+                border: 1px solid #ffecb5;
+                border-radius: 5px;
+                padding: 10px;
+                margin-top: 15px;
+                display: none;
+            }
+        </style>
+    </head>
+    <body class="landing-page" id="page-top">
+        <!-- Masthead-->
+        <header class="masthead">
+            <div class="container px-4 px-lg-5 h-100">
+                <div class="row gx-4 gx-lg-5 h-100 align-items-center justify-content-center text-center">
+                    <div class="col-lg-8 align-self-end">
+                        <h1 class="text-white font-weight-bold">CS Mentor Hub</h1>
+                        <hr class="divider" />
+                    </div>
+                    <div class="col-lg-8 align-self-baseline">
+                        <p class="text-white-75 mb-5">Connecting CS students with their faculty mentors to enhance academic success and professional development</p>
+                        <div class="login-form">
+                            <a href="/authapp/microsoft/login-django/" class="btn btn-microsoft btn-lg" id="microsoft-login-btn">
+                                <i class="bi bi-microsoft me-2"></i> Sign in with Microsoft
+                            </a>
+                            <div class="error-message" id="error-message">
+                                There was a problem with the login process. Please try again.
+                            </div>
+                            <div class="unauthorized-message" id="unauthorized-message" style="display: none;">
+                                Your email is not registered in our system as a student or as a mentor. Please contact Dr. Anderson and she will add you to the system.
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://cdnjs.cloudflare.com/ajax/libs/SimpleLightbox/2.1.0/simpleLightbox.min.js"></script>
+        <script src="{% static 'frontend/js/scripts.js' %}"></script>
+        <script src="https://cdn.startbootstrap.com/sb-forms-latest.js"></script>
+        <script>
+            function checkForErrors() {
+                const urlParams = new URLSearchParams(window.location.search);
+                if (urlParams.has('error')) {
+                    const errorType = urlParams.get('error');
+                    if (errorType === 'unauthorized') {
+                        const unauthorizedMsg = document.getElementById('unauthorized-message');
+                        unauthorizedMsg.style.display = 'block';
+                        if (urlParams.has('message')) {
+                            unauthorizedMsg.textContent = decodeURIComponent(urlParams.get('message'));
+                        }
+                    } else {
+                        document.getElementById('error-message').style.display = 'block';
+                    }
+                }
+            }
+
+            document.getElementById('microsoft-login-btn').addEventListener('click', function(e) {
+                sessionStorage.setItem('login_attempt', 'true');
+                this.setAttribute('disabled', 'disabled');
+                this.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span> Signing in...';
+            });
+
+            function checkForRedirectLoop() {
+                if (sessionStorage.getItem('login_attempt') === 'true') {
+                    sessionStorage.removeItem('login_attempt');
+                    document.getElementById('error-message').style.display = 'block';
+                    const loginBtn = document.getElementById('microsoft-login-btn');
+                    loginBtn.removeAttribute('disabled');
+                    loginBtn.innerHTML = '<i class="bi bi-microsoft me-2"></i> Sign in with Microsoft';
+                }
+            }
+
+            window.addEventListener('DOMContentLoaded', function() {
+                checkForErrors();
+                checkForRedirectLoop();
+            });
+        </script>
+    </body>
+</html>

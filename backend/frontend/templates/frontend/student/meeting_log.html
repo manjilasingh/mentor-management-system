@@ -1,0 +1,121 @@
+{% extends "frontend/base_student.html" %}
+
+{% block content %}
+<body class="page-section" id="meeting-log">
+    <div class="container px-4 px-lg-5">
+        <h2 class="text-center mt-0">Meeting Log</h2>
+        <hr class="divider" />
+        <form id="meeting-log-form">
+            <div class="form-group">
+                <label for="cwid">CWID</label>
+                <input type="text" id="cwid" name="cwid" class="form-control" required
+                       value="{{ student.cwid|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="preferredName">Preferred Name</label>
+                <input type="text" id="preferredName" name="preferredName" class="form-control" required
+                       value="{{ student.preferred_name|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="email">University Email</label>
+                <input type="email" id="email" name="email" class="form-control" required
+                       value="{{ student.email|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="primaryMajor">Primary Major</label>
+                <select id="primaryMajor" name="primaryMajor" class="form-control" required>
+                    <option value="Computer Science" {% if student.major == "Computer Science" %}selected{% endif %}>Computer Science</option>
+                    <option value="Cybersecurity" {% if student.major == "Cybersecurity" %}selected{% endif %}>Cybersecurity</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="minor">Minor</label>
+                <input type="text" id="minor" name="minor" class="form-control"
+                       value="{{ student.minor|default:'' }}">
+            </div>
+
+            <div class="form-group">
+                <label for="about">What do you want me to know about you? What did we talk about?</label>
+                <textarea id="about" name="about" class="form-control" required maxlength="2500"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="interests">What information are you interested in? Select all that we discussed or you would like to discuss in the future.</label>
+                <select id="interests" name="interests" class="form-control" multiple required>
+                    <option value="" disabled selected>Select topics of interest</option>
+                    <option value="career-opportunities">Career Opportunities</option>
+                    <option value="internships">Internships</option>
+                    <option value="coops">Co-ops</option>
+                    <option value="salary-negotiation">Salary Negotiation</option>
+                    <option value="interview-prep">Interview Preparation</option>
+                    <option value="resume-review">Resume Review</option>
+                    <option value="mental-health">Mental Health</option>
+                    <option value="tutoring">Tutoring</option>
+                    <option value="physical-health">Physical Health</option>
+                    <option value="research-involvement">Getting Involved with Research</option>
+                    <option value="specializations">Specializations in CS and Cybersecurity</option>
+                    <option value="undergrad-research">Undergrad Research</option>
+                    <option value="grad-school">Graduate School</option>
+                    <option value="ua-programs">Available UA Programs (e.g., AMP)</option>
+                    <option value="others">Others</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary btn-xl">Submit</button>
+        </form>
+    </div>
+</body>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+document.getElementById("meeting-log-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const cwid_response = document.getElementById("cwid").value;
+    const preferredName_response = document.getElementById("preferredName").value;
+    const email_response = document.getElementById("email").value;
+    const primaryMajor_response = document.getElementById("primaryMajor").value;
+    var minor_response_raw = "N/A";
+    if (document.getElementById("minor") != null){
+        minor_response_raw = document.getElementById("minor").value;
+    }
+    const minor_response = minor_response_raw;
+    const about_response = document.getElementById("about").value;
+    const selectElement = document.getElementById('interests');
+    const interest_summary_response_raw = Array.from(selectElement.options)
+                                .filter(option => option.selected)
+                                .map(option => option.value);
+    const interest_summary_response = interest_summary_response_raw.join(",");
+
+    try {
+        const path = `/api/meeting/add/`;
+        const response = await fetch(path, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            credentials: "include",
+            body: JSON.stringify({
+                cwid: cwid_response,
+                preferredName: preferredName_response,
+                email: email_response,
+                primaryMajor: primaryMajor_response,
+                minor: minor_response,
+                about: about_response,
+                interests: interest_summary_response,
+            }),
+        });
+
+        if (response.ok) {
+            window.location.replace('/student/getting-started/');
+        } else {
+            const err = await response.json();
+            alert("Error: " + (err.error || "Unknown error."));
+        }
+    } catch (error) {
+        console.error("Error adding interest form:", error);
+    }
+});
+</script>
+{% endblock %}

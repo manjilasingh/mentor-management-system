@@ -1,0 +1,43 @@
+{% extends "frontend/base_student.html" %}
+
+{% block content %}
+<body class="page-section" id="mentor-directory">
+    <div class="container px-4 px-lg-5">
+        <h2 class="text-center mt-0">Mentor Directory</h2>
+        <hr class="divider" />
+        <p class="text-center text-muted">Meet our mentors and explore their research areas.</p>
+
+        <div id="mentor-list" class="row g-4">
+            {% for mentor in mentors %}
+            <div class="col-md-6 col-lg-4">
+                <div class="card h-100 shadow-sm hover-shadow-lg transition-all">
+                    <img src="{{ mentor.photo }}" alt="Picture of {{ mentor.name }}" class="card-img-top" />
+                    <div class="card-body">
+                        <h3 class="card-title h4 mb-2">{{ mentor.name }}</h3>
+                        <p class="text-primary fw-bold mb-3">{{ mentor.title }}</p>
+                        <div class="mb-3">
+                            <h4 class="h6 fw-bold mb-2">Research Areas</h4>
+                            <div class="d-flex flex-wrap gap-2">
+                                {% for area in mentor.research_areas %}
+                                <span class="badge bg-primary-subtle text-primary rounded-pill px-0 py-2">{{ area }}</span>
+                                {% endfor %}
+                            </div>
+                        </div>
+                        <div class="d-flex flex-column gap-2 text-muted small">
+                            <div><i class="bi bi-geo-alt me-2"></i>{{ mentor.office }}</div>
+                            <div><i class="bi bi-telephone me-2"></i>{{ mentor.phone }}</div>
+                            <div><i class="bi bi-envelope me-2"></i><a href="mailto:{{ mentor.email }}" class="text-primary text-decoration-none">Send email</a></div>
+                            <div><i class="bi bi-envelope me-2"></i><a href="mailto:anderson@cs.ua.edu?subject=Mentor%20Change%20Request&body=This%20student%20is%20requesting%20a%20mentor%20change%20to%20{{ mentor.email }}" class="text-primary text-decoration-none">Request change to this mentor</a></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div class="text-center mt-5">
+            <a class="btn btn-primary btn-lg px-4" href="mailto:anderson@cs.ua.edu?subject=Mentor%20Change%20Request">Request Change</a>
+        </div>
+    </div>
+</body>
+{% endblock %}

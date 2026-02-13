@@ -1,0 +1,194 @@
+{% extends "frontend/base_mentor.html" %}
+
+{% block content %}
+<body class="page-section" id="mentor-profile">
+  <div class="container px-4 px-lg-5">
+    <h2 class="text-center mt-0">Mentor Profile</h2>
+    <hr class="divider" />
+
+    <div class="row">
+      <div class="col-lg-8 mx-auto">
+        <div class="card shadow">
+          <div class="card-body p-5">
+            {% if mentor %}
+            <form id="profile-form">
+              <div class="mb-3">
+                <label for="name" class="form-label">Name</label>
+                <input type="text" class="form-control" id="name" value="{{ mentor.name|default:'' }}" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="email" class="form-label">Email</label>
+                <input type="email" class="form-control" id="email" value="{{ mentor.email|default:'' }}" disabled>
+              </div>
+              <div class="mb-3">
+                <label for="title" class="form-label">Title</label>
+                <input type="text" class="form-control" id="title" value="{{ mentor.title|default:'' }}" required>
+              </div>
+              <div class="mb-3">
+                <label for="research-areas" class="form-label">Research Areas</label>
+                <div id="research-areas-container">
+                  <!-- Research areas will be added here dynamically -->
+                </div>
+                <div class="input-group mt-2">
+                  <input type="text" class="form-control" id="new-research-area" placeholder="Add new research area">
+                  <button class="btn btn-outline-primary" type="button" id="add-research-area">Add</button>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label for="office" class="form-label">Office</label>
+                <input type="text" class="form-control" id="office" value="{{ mentor.office|default:'' }}" required>
+              </div>
+              <div class="mb-3">
+                <label for="office-hours" class="form-label">Office Hours</label>
+                <textarea class="form-control" id="office-hours" rows="3" required>{{ mentor.office_hours|default:'' }}</textarea>
+              </div>
+              <div class="mb-3">
+                <label for="phone" class="form-label">Phone</label>
+                <input type="tel" class="form-control" id="phone" value="{{ mentor.phone|default:'' }}" required title="Phone number must contain exactly 10 digits">
+                <div class="form-text">Formats like (123) 456-7890, 123-456-7890, or 1234567890 are accepted.</div>
+                <div class="invalid-feedback">Phone number must contain exactly 10 digits</div>
+              </div>
+              <div class="text-center">
+                <button type="submit" class="btn btn-primary mt-3" id="save-button">Save Changes</button>
+                <div id="save-success" class="alert alert-success d-none mt-3" role="alert">
+                  Profile updated successfully!
+                </div>
+                <div id="save-error" class="alert alert-danger d-none mt-3" role="alert">
+                  An error occurred while saving your profile.
+                </div>
+              </div>
+            </form>
+            {% else %}
+            <div class="alert alert-danger" role="alert">
+              An error occurred while loading your profile.
+            </div>
+            {% endif %}
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+{% endblock %}
+
+{% block extra_js %}
+{% if mentor %}
+<script>
+    const mentorId = {{ mentor_id }};
+    const mentorData = {{ mentor_json|safe }};
+    let researchAreas = Array.isArray(mentorData.research_areas) ? [...mentorData.research_areas] : [];
+
+    function createResearchAreaTag(area, index) {
+        const tag = document.createElement('div');
+        tag.classList.add('badge', 'bg-primary', 'rounded-pill', 'p-2', 'm-1', 'd-inline-flex', 'align-items-center');
+        tag.innerHTML = `
+          <span>${area}</span>
+          <button type="button" class="btn-close btn-close-white ms-2" aria-label="Remove" data-index="${index}"></button>
+        `;
+        return tag;
+    }
+
+    function renderResearchAreas() {
+        const container = document.getElementById('research-areas-container');
+        container.innerHTML = '';
+        if (researchAreas.length === 0) {
+            const p = document.createElement('p');
+            p.classList.add('text-muted');
+            p.textContent = 'No research areas added yet.';
+            container.appendChild(p);
+        } else {
+            researchAreas.forEach((area, index) => {
+                container.appendChild(createResearchAreaTag(area, index));
+            });
+        }
+    }
+
+    document.getElementById('research-areas-container').addEventListener('click', function(e) {
+        if (e.target.classList.contains('btn-close')) {
+            const index = parseInt(e.target.getAttribute('data-index'));
+            researchAreas = researchAreas.filter((_, i) => i !== index);
+            renderResearchAreas();
+        }
+    });
+
+    document.getElementById('add-research-area').addEventListener('click', function() {
+        const input = document.getElementById('new-research-area');
+        const newArea = input.value.trim();
+        if (newArea) {
+            researchAreas.push(newArea);
+            input.value = '';
+            renderResearchAreas();
+        }
+    });
+
+    document.getElementById('new-research-area').addEventListener('keypress', function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            document.getElementById('add-research-area').click();
+        }
+    });
+
+    document.getElementById('phone').addEventListener('input', function() {
+        const digitsOnly = this.value.replace(/\D/g, '');
+        if (digitsOnly.length === 10) {
+            this.classList.remove('is-invalid');
+            this.classList.add('is-valid');
+        } else {
+            this.classList.remove('is-valid');
+            this.classList.add('is-invalid');
+        }
+    });
+
+    document.getElementById('profile-form').addEventListener('submit', async function(e) {
+        e.preventDefault();
+
+        const phoneInput = document.getElementById('phone');
+        const phoneDigits = phoneInput.value.replace(/\D/g, '');
+        if (phoneDigits.length !== 10) {
+            phoneInput.classList.add('is-invalid');
+            phoneInput.focus();
+            return;
+        }
+
+        const formattedPhone = `(${phoneDigits.substring(0,3)}) ${phoneDigits.substring(3,6)}-${phoneDigits.substring(6)}`;
+
+        const saveButton = document.getElementById('save-button');
+        saveButton.disabled = true;
+        saveButton.innerHTML = '<span class="spinner-border spinner-border-sm" role="status"></span> Saving...';
+        document.getElementById('save-success').classList.add('d-none');
+        document.getElementById('save-error').classList.add('d-none');
+
+        try {
+            const response = await fetch(`/api/mentor/${mentorId}/update/`, {
+                method: 'POST',
+                credentials: 'include',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    title: document.getElementById('title').value,
+                    research_areas: researchAreas,
+                    office: document.getElementById('office').value,
+                    office_hours: document.getElementById('office-hours').value,
+                    phone: formattedPhone
+                })
+            });
+
+            if (!response.ok) throw new Error('Failed to update profile');
+
+            document.getElementById('save-success').classList.remove('d-none');
+            document.getElementById('save-success').scrollIntoView({ behavior: 'smooth' });
+            setTimeout(() => document.getElementById('save-success').classList.add('d-none'), 3000);
+        } catch (error) {
+            document.getElementById('save-error').classList.remove('d-none');
+            document.getElementById('save-error').textContent = 'Error: ' + error.message;
+            document.getElementById('save-error').scrollIntoView({ behavior: 'smooth' });
+        } finally {
+            saveButton.disabled = false;
+            saveButton.textContent = 'Save Changes';
+        }
+    });
+
+    // Initialize research areas display
+    renderResearchAreas();
+</script>
+{% endif %}
+{% endblock %}

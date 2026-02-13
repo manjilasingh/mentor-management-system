@@ -1,0 +1,30 @@
+{% extends "frontend/base_student.html" %}
+
+{% block content %}
+<body class="page-section" id="meet-my-mentor">
+  <div class="container px-4 px-lg-5">
+    <h2 class="text-center mt-0">Meet My Mentor</h2>
+    <hr class="divider" />
+    <p class="text-center text-muted">
+      Schedule a meeting with your mentor to discuss your academic and career goals.
+    </p>
+
+    {% if mentor %}
+    <div class="mentor-info text-center">
+      <img src="{{ mentor.photo }}" width="250px" alt="Mentor Picture" />
+      <h3>{{ mentor.name }}</h3>
+      <p>{{ mentor.title }}</p>
+      <p>Office: {{ mentor.office }}</p>
+      <p>Office Hours: {{ mentor.office_hours }}</p>
+      <p>Email: <a href="mailto:{{ mentor.email }}">{{ mentor.email }}</a></p>
+    </div>
+    {% else %}
+    <p class="text-center">No mentor found.</p>
+    {% endif %}
+
+    <div class="text-center mt-4">
+      <a class="btn btn-primary btn-xl" href="/student/meeting-log/">Schedule a Meeting</a>
+    </div>
+  </div>
+</body>
+{% endblock %}
